@@ -200,7 +200,7 @@ function lsLoad(){try{return JSON.parse(localStorage.getItem(LSK)||'[]')}catch(e
 function lsSave(){try{localStorage.setItem(LSK,JSON.stringify(extra));return true}catch(e){return false}}
 function norm(x){const o={...x};o.afkir=n(o.alloy)+n(o.extrude)+n(o.drawing)+n(o.winding);o.masuk=n(o.proses)+n(o.wip)+n(o.flux);
  if(o.baik==null)o.baik=Math.round((o.masuk-o.afkir-n(o.dros)-n(o.susut))*100)/100;
- if(o.totwip==null)o.totwip=Math.round(((n(o.baik)+n(o.wipb))-(n(o.packing)+n(o.susut))-n(o.belerang))*100)/100;return o}
+ if(o.totwip==null)o.totwip=Math.round(((n(o.baik)+n(o.wipb))-n(o.packing)-n(o.belerang))*100)/100;return o}
 const AK='laporan_produksi_2026_alias';
 let AL=(()=>{try{return JSON.parse(localStorage.getItem(AK))||{c:{},i:{}}}catch(e){return{c:{},i:{}}}})();
 const mp=x=>({...x,cust:AL.c[x.cust]||x.cust,item:AL.i[x.item]||x.item});
