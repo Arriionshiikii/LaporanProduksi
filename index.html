@@ -126,7 +126,7 @@ textarea{width:100%;box-sizing:border-box;font:inherit;color:var(--tx);backgroun
 <header><h1>Laporan Produksi 2026</h1>
 <nav id="nav"><button data-t="db">Dashboard</button><button data-t="in" class="on">Proses Produksi</button><button data-t="data">Data</button><button data-t="rk">Rekap</button><button data-t="mt">Mutu</button><button data-t="ms">Master</button><button data-t="nt">Notifikasi</button><button data-t="hs">History aktivitas</button><button data-t="pf">Profil</button><button data-t="pg">Pengaturan</button></nav></header>
 <main>
-<div class="card hide" id="gf"><div class="bar"><select id="gb"></select><select id="gj"><option value="">Semua jenis</option><option>OP</option><option>OS</option><option>EX</option></select><input id="gc" list="dc" placeholder="Customer"><input id="gi" list="di" placeholder="Barang"><label class="note"><input type="checkbox" id="gl"> Hanya lewat sasaran</label><button class="btn g" id="gr">Reset filter</button></div></div>
+<div class="card hide" id="gf"><div class="bar"><select id="gb"></select><select id="gj"><option value="">Semua jenis</option><option>OP</option><option>OS</option><option>EX</option></select><input id="gc" list="dc" placeholder="Customer"><input id="gi" list="di" placeholder="Barang"><label class="note"><input type="checkbox" id="gl"> Hanya lewat sasaran</label><label class="note"><input type="checkbox" id="gw"> Hanya angka janggal</label><button class="btn g" id="gr">Reset filter</button></div></div>
 <section id="in">
 <div class="card"><h2>Batch baru</h2>
 <div class="grid" id="f1"></div>
@@ -328,12 +328,12 @@ $('ms').onclick=e=>{const d=e.target.dataset;
  if(d.mg){const[i,j]=d.mg.split('|').map(Number),g=GR[i];g.a.forEach((nm,x)=>{if(x!==j)mset(g.t,nm,g.a[j])});afterM()}
  else if(d.un){const t=d.un[0],nm=d.un.slice(2);delete AL[t][nm];afterM()}};
 // filter global, ringkasan, perbandingan, laporan, tanggal
-const gv=()=>({b:+$('gb').value,j:$('gj').value,c:$('gc').value.trim().toLowerCase(),i:$('gi').value.trim().toLowerCase(),l:$('gl').checked});
-function gfx(x,nm){const g=gv();return(nm||!g.b||x.bln===g.b)&&(!g.j||x.jenis===g.j)&&(!g.c||x.cust.toLowerCase().includes(g.c))&&(!g.i||x.item.toLowerCase().includes(g.i))&&(!g.l||over(x))}
+const gv=()=>({b:+$('gb').value,j:$('gj').value,c:$('gc').value.trim().toLowerCase(),i:$('gi').value.trim().toLowerCase(),l:$('gl').checked,w:$('gw').checked});
+function gfx(x,nm){const g=gv();return(nm||!g.b||x.bln===g.b)&&(!g.j||x.jenis===g.j)&&(!g.c||x.cust.toLowerCase().includes(g.c))&&(!g.i||x.item.toLowerCase().includes(g.i))&&(!g.l||over(x))&&(!g.w||warns(x).length>0)}
 const gf=x=>gfx(x);
 $('gb').innerHTML='<option value="0">Semua bulan</option>'+BL.map((b,i)=>`<option value="${i+1}">${esc(b)}</option>`).join('');
-['gb','gj','gc','gi','gl'].forEach(i=>$(i).addEventListener('input',render));
-$('gr').onclick=()=>{$('gb').value='0';$('gj').value='';$('gc').value=$('gi').value='';$('gl').checked=false;render()};
+['gb','gj','gc','gi','gl','gw'].forEach(i=>$(i).addEventListener('input',render));
+$('gr').onclick=()=>{$('gb').value='0';$('gj').value='';$('gc').value=$('gi').value='';$('gl').checked=false;$('gw').checked=false;render()};
 $('bln').parentNode.insertAdjacentHTML('afterend','<label>Tanggal produksi<input type="date" id="tgl"></label>');
 $('tgl').addEventListener('input',()=>{const m=+$('tgl').value.slice(5,7);if(m){$('bln').value=m;$('bln').dispatchEvent(new Event('input',{bubbles:true}))}});
 const sT=(l,f)=>l.reduce((s,x)=>s+n(x[f]),0),sM=l=>l.reduce((s,x)=>s+x.masuk,0),sP=(a,b)=>b>0?a/b*100:0,sS=l=>({n:l.length,a:sP(sT(l,'afkir'),sM(l)),d:sP(sT(l,'dros'),sM(l)),s:sP(sT(l,'susut'),sM(l)),o:sP(l.filter(over).length,l.length)});
@@ -461,10 +461,10 @@ $('hc').onclick=()=>{jset(HK,[]);renderHist()};
 function renderNotif(){const A=all(),out=[];const mx=A.length?Math.max(...A.map(x=>x.bln)):0;const by={};
  A.filter(x=>x.bln===mx).forEach(x=>{(by[x.cust]=by[x.cust]||[]).push(x)});
  Object.entries(by).filter(([,l])=>l.length>=2&&l.filter(over).length/l.length>.5).sort((a,b)=>b[1].length-a[1].length).slice(0,5).forEach(([c,l])=>out.push(['bad','Customer merah bulan '+BL[mx-1]+': '+c+' ('+l.filter(over).length+' dari '+l.length+' batch lewat sasaran)']));
- const jn=A.filter(x=>warns(x).length).length;if(jn)out.push(['bad',jn+' batch punya angka janggal. Cek di tab Data.']);
+ const jb=A.filter(x=>warns(x).length);if(jb.length){out.push(['bad',jb.length+' batch punya angka janggal. Cek lewat filter "Hanya angka janggal" di tab Data:']);jb.slice(0,100).forEach(x=>out.push(['bad','Batch '+x.batch+' · '+x.cust+' · '+x.item+': '+warns(x).join(', '),'sub']))}
  if(extra.length){const t=+localStorage.getItem('laporan_produksi_2026_lastbk')||0,d=t?Math.floor((Date.now()-t)/864e5):null;if(d===null||d>=7)out.push(['ok','Pengingat backup: '+(d===null?'belum pernah di-backup':'terakhir '+d+' hari lalu')+'. Buka tab Pengaturan lalu Backup.'])}
  if(TR.length)out.push(['ok',TR.length+' batch ada di sampah. Hilang otomatis setelah 30 hari.']);
- $('ntl').innerHTML=out.length?out.map(([c,t])=>'<div class="mr" style="color:var(--'+c+')">'+esc(t)+'</div>').join(''):'<p class="note">Tidak ada notifikasi. Semua aman.</p>';return out}
+ $('ntl').innerHTML=out.length?out.map(([c,t,sub])=>'<div class="mr" style="color:var(--'+c+');'+(sub?'padding-left:16px;font-size:13px':'')+'">'+esc(t)+'</div>').join(''):'<p class="note">Tidak ada notifikasi. Semua aman.</p>';return out}
 const TGK='laporan_produksi_2026_target';
 function tgtBulan(){const v=+localStorage.getItem(TGK);return v>0?v:40000}
 function svgChart(title,labels,series,kind,pct){
@@ -480,7 +480,7 @@ function svgChart(title,labels,series,kind,pct){
  g+=series.map((s,j)=>`<rect x="${L+j*150}" y="${H-14}" width="10" height="10" style="fill:${s.c}"/><text x="${L+j*150+15}" y="${H-5}" font-size="11" style="fill:var(--tx)">${esc(s.n)}</text>`).join('');
  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img"><text x="${L}" y="16" font-size="13" font-weight="600" style="fill:var(--tx)">${esc(title)}</text>${g}</svg>`}
 function renderDash(){
- const A=all(),tb=tgtBulan(),tt=tb*12,nn=renderNotif().length;
+ const A=all(),tb=tgtBulan(),tt=tb*12,nn=renderNotif().filter(o=>!o[2]).length;
  const mon=BL.map((m,i)=>{const L=A.filter(x=>x.bln===i+1),pr=L.reduce((s,x)=>s+n(x.proses)+n(x.wip)+n(x.flux),0),bk=L.reduce((s,x)=>s+n(x.baik),0),af=L.reduce((s,x)=>s+x.afkir,0),ms=L.reduce((s,x)=>s+x.masuk,0);
   return{m,s:m.slice(0,3),pr,bk,af,ms,rj:ms?af/ms*100:0,yd:ms?bk/ms*100:0,ac:pr/tb*100,has:L.length>0}});
  const D=mon.filter(z=>z.has);
