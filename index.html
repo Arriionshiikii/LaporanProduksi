@@ -89,6 +89,9 @@ tbody tr{transition:background .15s}tbody tr:hover{background:var(--hd)}
 .mr{padding:7px 0;border-bottom:1px solid var(--ln);font-size:14px}.mr .btn{margin:0 6px 0 4px;padding:2px 9px;font-size:12px}
 @media (max-width:820px){.grid2{grid-template-columns:1fr}}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+body.viewer #in,body.viewer #dr>.card,body.viewer #tb button,body.viewer #imp,body.viewer #tpl,body.viewer #rst,body.viewer #dup{pointer-events:none;opacity:.5}
+body.noadmin [data-del],body.noadmin [data-ddel]{display:none!important}
+body.noadmin #acc{display:none!important}
 @media print{#nav,button,.bar,#tst,#rep>.note{display:none!important}body{background:#fff}}
 @media print{header,#gf,#mt>.card:not(#rep){display:none!important}.wrap{max-height:none!important;overflow:visible!important}}
 
@@ -195,6 +198,7 @@ textarea{width:100%;box-sizing:border-box;font:inherit;color:var(--tx);backgroun
 <div class="card"><h2>Riwayat perubahan (semua akun)</h2><p class="note">Dicatat dari server, jadi terlihat dari semua akun yang sudah login. Batch yang ditambah, diubah, atau dihapus tercatat di sini.</p><div class="bar"><button class="btn g" id="auR">Muat ulang</button></div><div class="wrap" style="max-height:55vh"><table id="auT"></table></div></div>
 <section id="pf" class="hide"><div class="card"><h2>Profil</h2><div class="bar"><label>Nama<input id="pn"></label><label>Jabatan<input id="pj"></label><label>Pabrik / bagian<input id="pp"></label><button class="btn" id="ps">Simpan profil</button></div><p class="note" id="pv2"></p><p class="note">Nama dipakai di kolom "Dibuat oleh" pada laporan cetak.</p></div></section>
 <section id="pg" class="hide"><div class="card"><h2>Tampilan</h2><div class="bar"><button class="btn g" data-th="light">Terang</button><button class="btn g" data-th="dark">Gelap</button><button class="btn g" data-th="auto">Ikuti sistem</button></div></div>
+<div class="card" id="acc"><h2>Akses pengguna</h2><p class="note">Khusus admin. Akun yang pernah login otomatis masuk daftar sebagai viewer. Ubah perannya lewat dropdown.</p><div class="bar"><button class="btn g" id="acR">Muat ulang</button></div><div id="acL"></div></div>
 <div class="card"><h2>Akun dan sinkronisasi</h2><p class="note" id="sbst"></p><div class="bar"><button class="btn" id="sbbtn">Login dengan Google</button><button class="btn g hide" id="sbnow">Sinkron sekarang</button></div><p class="note">Login pakai Gmail yang sudah didaftarkan sebagai test user. Setelah login, batch yang diinput tersimpan ke server dan bisa dilihat dari perangkat lain.</p></div>
 <div class="card"><h2>Target produksi</h2><div class="bar"><label>Target bulanan (kg)<input id="tg" inputmode="decimal" style="width:140px"></label><button class="btn" id="tgs">Simpan target</button></div><p class="note">Target tahunan dihitung 12 kali target bulanan. Dipakai di Dashboard untuk pencapaian target.</p></div><div class="card"><h2>Data</h2><div class="bar"><button class="btn g" id="pbk">Backup</button><button class="btn g" id="prs">Restore</button><button class="btn g" id="pms">Atur sasaran mutu</button></div><p class="note">Pengaturan ini tersimpan di browser yang lu pakai.</p></div></section>
 </main>
@@ -297,7 +301,7 @@ function drawCh(A,C){const mo=BL.map((m,i)=>{const L=A.filter(x=>x.bln===i+1),t=
  $('ch').innerHTML=cap('Per bulan')+bars(mo)+cap('Per customer (10 teratas sesuai urutan tabel di bawah)')+bars(cu)}
 async function saveFile(name,blob){let dl=null;try{dl=await claude.use('downloads')}catch(_){}
  if(dl){await dl.save({filename:name,data:await blob.arrayBuffer()})}else if(typeof claude!=='undefined'){throw{code:'unavailable'}}else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}}
-$('bk').onclick=async()=>{try{await saveFile('Backup_Batch_'+new Date().toISOString().slice(0,10)+'.json',new Blob([JSON.stringify({v:3,rows:extra,ubah:OV,alias:AL,cfg:CFG,at:new Date().toISOString()})],{type:'application/json'}));try{localStorage.setItem('laporan_produksi_2026_lastbk',Date.now())}catch(e){}$('dbn').textContent='Backup disimpan ('+extra.length+' batch baru).'}catch(e){$('dbn').textContent=dlErr(e)}};
+$('bk').onclick=async()=>{try{await saveFile('Backup_Batch_'+new Date().toISOString().slice(0,10)+'.json',new Blob([JSON.stringify({v:4,rows:extra,ubah:OV,alias:AL,cfg:CFG,dross:DR,target:tgtBulan(),at:new Date().toISOString()})],{type:'application/json'}));try{localStorage.setItem('laporan_produksi_2026_lastbk',Date.now())}catch(e){}$('dbn').textContent='Backup disimpan ('+extra.length+' batch baru).'}catch(e){$('dbn').textContent=dlErr(e)}};
 $('rst').onclick=()=>$('rf').click();
 $('rf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  try{const j=JSON.parse(await f.text());restoreCfg(j);const L=(Array.isArray(j)?j:j.rows||[]).filter(r=>r&&/^b\d{6,}$/.test(r.id)&&r.cust&&r.item&&Number.isFinite(+r.batch)&&r.bln>=1&&r.bln<=12);
@@ -372,7 +376,9 @@ $('lap').onclick=async()=>{try{const A=all().filter(gf),b=+$('gb').value,lb=b?BL
 // pengaturan sasaran, impor, penyebab, langganan merah, laporan cetak
 let CFG=(()=>{try{const c=JSON.parse(localStorage.getItem('laporan_produksi_2026_cfg'));if(c&&c.c&&isFinite(c.batas))return c}catch(e){}return{batas:100,atas:2.7,bawah:13,c:{}}})();
 function saveCfg(){try{localStorage.setItem('laporan_produksi_2026_cfg',JSON.stringify(CFG))}catch(e){}}
-function restoreCfg(j){if(j&&j.ubah&&typeof j.ubah==='object'){Object.assign(OV,j.ubah);saveOV()}if(j&&j.alias&&j.alias.c&&j.alias.i){AL=j.alias;try{localStorage.setItem(AK,JSON.stringify(AL))}catch(e){}}if(j&&j.cfg&&j.cfg.c&&isFinite(j.cfg.batas)){CFG=j.cfg;saveCfg()}}
+function restoreCfg(j){if(j&&j.ubah&&typeof j.ubah==='object'){Object.assign(OV,j.ubah);saveOV()}
+if(j&&Array.isArray(j.dross)){j.dross.forEach(r=>{if(r&&r.id&&!DR.some(z=>z.id===r.id))DR.push(r)});DR.sort((a,b)=>String(a.tgl).localeCompare(String(b.tgl)));saveDRL();renderDR()}
+if(j&&j.target>0){try{localStorage.setItem(TGK,String(j.target))}catch(e){}}if(j&&j.alias&&j.alias.c&&j.alias.i){AL=j.alias;try{localStorage.setItem(AK,JSON.stringify(AL))}catch(e){}}if(j&&j.cfg&&j.cfg.c&&isFinite(j.cfg.batas)){CFG=j.cfg;saveCfg()}}
 const pn=v=>{const s=String(v).trim().replace(',','.'),x=+s;return s!==''&&isFinite(x)?x:null};
 function fillCfg(){$('cb').value=CFG.batas;$('ca').value=sp(CFG.atas);$('cl').value=sp(CFG.bawah);$('cv').innerHTML=Object.entries(CFG.c).map(([k,v])=>`<div class="mr">${esc(k)}: di atas ${sp(v.atas)}%, di bawah ${sp(v.bawah)}%<button class="btn g" data-cx="${esc(k)}">Hapus</button></div>`).join('')||'<p class="note">Belum ada sasaran khusus customer.</p>'}
 $('cs').onclick=()=>{const b=pn($('cb').value),a=pn($('ca').value),l=pn($('cl').value);if(!(b>0&&a>0&&l>0)){$('dbn').textContent='Isi tiga angka sasaran dengan benar.';return}CFG.batas=b;CFG.atas=a;CFG.bawah=l;saveCfg();preview();render();$('dbn').textContent='Sasaran mutu disimpan.'};
@@ -521,6 +527,22 @@ $('pbk').onclick=()=>$('bk').click();$('prs').onclick=()=>$('rst').click();$('pm
 const _rnd=render;render=function(){_rnd();renderDash()};
 $('nav').addEventListener('click',e=>{const t=e.target.dataset&&e.target.dataset.t;if(t==='db')renderDash();if(t==='nt')renderNotif();if(t==='hs'){renderHist();loadAudit()}if(t==='pf')loadPF();if(t==='dr')renderDR()});
 renderHist();loadPF();$('tg').value=tgtBulan();
+// ===== peran pengguna =====
+let ROLE=null;
+async function loadRole(){ROLE='viewer';try{await sb.from('profiles').upsert({email:SBU,role:'viewer'},{onConflict:'email',ignoreDuplicates:true})}catch(e){}
+ try{const r=await sb.from('profiles').select('role').eq('email',SBU).maybeSingle();ROLE=(r.data&&r.data.role)||'viewer'}catch(e){}
+ if(ROLE==='admin')loadUsers();
+ document.body.classList.toggle('viewer',ROLE==='viewer');document.body.classList.toggle('noadmin',ROLE!=='admin')}
+async function loadUsers(){
+ if(ROLE!=='admin'||!sb)return;
+ const r=await sb.from('profiles').select('email,role').order('email');
+ if(r.error){$('acL').innerHTML='<p class="note">Gagal memuat: '+esc(r.error.message)+'</p>';return}
+ $('acL').innerHTML=(r.data||[]).map(u=>`<div class="mr" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span>${esc(u.email)}${u.email===SBU?' (lu)':''}</span><select data-ar="${esc(u.email)}"${u.email===SBU?' disabled':''}><option value="admin"${u.role==='admin'?' selected':''}>admin</option><option value="operator"${u.role==='operator'?' selected':''}>operator</option><option value="viewer"${u.role==='viewer'?' selected':''}>viewer</option></select></div>`).join('')||'<p class="note">Belum ada akun.</p>'}
+$('acR').onclick=loadUsers;
+$('acL').addEventListener('change',async e=>{const em=e.target.dataset.ar;if(!em)return;const role=e.target.value;
+ const er=(await sb.from('profiles').update({role}).eq('email',em)).error;
+ if(er){$('dbn').textContent='Gagal ubah peran: '+er.message;loadUsers();return}
+ $('dbn').textContent='Peran '+em+' jadi '+role+'.';loadUsers()});
 // ===== riwayat perubahan dari server =====
 function auditLog(rows){if(!sb||!SBU||!rows.length)return;try{sb.from('audit').insert(rows).then(()=>{},()=>{})}catch(e){}}
 async function loadAudit(){
@@ -603,7 +625,7 @@ let PUSHED={},SETS_PUSHED='',SBU=null,syncT=null,syncing=false,again=false,sb=nu
 try{PUSHED=JSON.parse(localStorage.getItem(PSK))||{}}catch(e){PUSHED={}}
 function savePushed(){try{localStorage.setItem(PSK,JSON.stringify(PUSHED))}catch(e){}}
 try{sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,detectSessionInUrl:true}})}catch(e){sb=null}
-function sbStatus(){$('sbst').textContent=SBU?'Tersambung sebagai '+SBU+'. Batch disimpan ke server.':'Belum login. Data hanya tersimpan di browser ini.';$('sbbtn').textContent=SBU?'Keluar':'Login dengan Google';$('sbnow').classList.toggle('hide',!SBU)}
+function sbStatus(){$('sbst').textContent=SBU?'Tersambung sebagai '+SBU+'. Peran: '+(ROLE||'-')+'. Batch disimpan ke server.':'Belum login. Data hanya tersimpan di browser ini.';$('sbbtn').textContent=SBU?'Keluar':'Login dengan Google';$('sbnow').classList.toggle('hide',!SBU)}
 function scheduleSync(){if(!SBU)return;clearTimeout(syncT);syncT=setTimeout(sbPush,800)}
 function setsObj(){return{alias:AL,cfg:CFG,ubah:OV,target:tgtBulan()}}
 async function sbPull(){
@@ -640,12 +662,12 @@ async function sbPush(){
 async function sbStart(){
  if(!sb)return sbStatus();
  try{const {data}=await sb.auth.getSession();const u=data&&data.session&&data.session.user;SBU=u?(u.email||'akun Google'):null;sbStatus();
-  if(SBU){await sbPull();await drPull();render();await sbPush();await drPush()}
+  if(SBU){await loadRole();sbStatus();await sbPull();await drPull();render();await sbPush();await drPush()}
  }catch(e){$('dbn').textContent='Gagal ambil data dari server: '+(e.message||e)}
 }
 $('sbbtn').onclick=async()=>{
  if(!sb){$('dbn').textContent='Library Supabase belum termuat. Refresh halaman.';return}
- if(SBU){await sb.auth.signOut();SBU=null;sbStatus();$('dbn').textContent='Sudah keluar. Data tetap ada di browser ini.';return}
+ if(SBU){await sb.auth.signOut();SBU=null;ROLE=null;document.body.classList.remove('viewer','noadmin');sbStatus();$('dbn').textContent='Sudah keluar. Data tetap ada di browser ini.';return}
  const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href.split('#')[0]}});
  if(error)$('dbn').textContent='Login gagal: '+error.message};
 $('sbnow').onclick=()=>sbStart();
