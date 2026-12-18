@@ -124,7 +124,7 @@ textarea{width:100%;box-sizing:border-box;font:inherit;color:var(--tx);backgroun
 <body>
 <div id="spl"><div class="lgw go"><i class="lp l-sw"></i><i class="lp l-t1"></i><i class="lp l-tx"></i><i class="lp l-t2"></i></div><div class="spb"><i></i></div></div>
 <header><h1>Laporan Produksi 2026</h1>
-<nav id="nav"><button data-t="db">Dashboard</button><button data-t="in" class="on">Proses Produksi</button><button data-t="data">Data</button><button data-t="rk">Rekap</button><button data-t="mt">Mutu</button><button data-t="ms">Master</button><button data-t="nt">Notifikasi</button><button data-t="hs">History aktivitas</button><button data-t="pf">Profil</button><button data-t="pg">Pengaturan</button></nav></header>
+<nav id="nav"><button data-t="db">Dashboard</button><button data-t="in" class="on">Proses Produksi</button><button data-t="data">Data</button><button data-t="rk">Rekap</button><button data-t="mt">Mutu</button><button data-t="ms">Master</button><button data-t="dr">Dross</button><button data-t="nt">Notifikasi</button><button data-t="hs">History aktivitas</button><button data-t="pf">Profil</button><button data-t="pg">Pengaturan</button></nav></header>
 <main>
 <div class="card hide" id="gf"><div class="bar"><select id="gb"></select><select id="gj"><option value="">Semua jenis</option><option>OP</option><option>OS</option><option>EX</option></select><input id="gc" list="dc" placeholder="Customer"><input id="gi" list="di" placeholder="Barang"><label class="note"><input type="checkbox" id="gl"> Hanya lewat sasaran</label><label class="note"><input type="checkbox" id="gw"> Hanya angka janggal</label><button class="btn g" id="gr">Reset filter</button></div></div>
 <section id="in">
@@ -176,8 +176,23 @@ textarea{width:100%;box-sizing:border-box;font:inherit;color:var(--tx);backgroun
 <div class="grid2"><div class="card"><div id="dc3"></div></div><div class="card"><div id="dc4"></div></div></div>
 <div class="card"><h2>Customer performance (8 teratas by volume)</h2><div class="wrap"><table id="dct"></table></div></div>
 </section>
+<section id="dr" class="hide">
+<div class="card"><h2>Input proses peleburan dross</h2>
+<div class="bar"><label>Tanggal<input type="date" id="d_tgl"></label><label>Batch<input id="d_batch"></label><label>Jenis proses<input id="d_jenis" list="d_jl"></label><label>Jumlah proses (kg)<input id="d_proses" inputmode="decimal" style="width:120px"></label></div>
+<div class="bar"><label>Susut (kg)<input id="d_susut" inputmode="decimal" style="width:100px"></label><label>Timah kental (kg)<input id="d_timah" inputmode="decimal" style="width:110px"></label><label>Dross (kg)<input id="d_dross" inputmode="decimal" style="width:100px"></label><label>Abu (kg)<input id="d_abu" inputmode="decimal" style="width:100px"></label><label>Belerang (kg)<input id="d_belerang" inputmode="decimal" style="width:110px"></label></div>
+<div class="bar"><label style="flex:1 1 300px">Keterangan<input id="d_ket" style="width:100%"></label></div>
+<p class="note">Hasil baik = jumlah proses − susut − timah kental − dross − abu − belerang. Hitungan: <b id="d_baik"></b></p>
+<div class="bar"><button class="btn" id="d_save">Simpan proses</button><button class="btn g hide" id="d_cancel">Batal edit</button><button class="btn g" id="d_tpl">Template impor</button><button class="btn g" id="d_imp">Impor Excel</button><input type="file" id="d_xf" accept=".xlsx,.xls" class="hide"></div>
+</div>
+<div class="card"><div class="bar"><select id="d_yr"></select><input id="d_q" placeholder="Cari jenis, batch, atau keterangan" style="flex:1 1 260px"></div></div>
+<div class="pv" id="d_k"></div>
+<div class="card"><h2>Ringkasan per tahun</h2><div class="wrap"><table id="d_th"></table></div></div>
+<div class="card"><h2>Daftar proses</h2><div class="wrap" style="max-height:60vh"><table id="d_tb"></table></div></div>
+<datalist id="d_jl"></datalist>
+</section>
 <section id="nt" class="hide"><div class="card"><h2>Notifikasi</h2><div id="ntl"></div></div></section>
 <section id="hs" class="hide"><div class="card"><h2>History aktivitas</h2><div class="bar"><button class="btn g" id="hc">Kosongkan riwayat</button></div><div class="wrap" style="max-height:65vh"><table id="hst"></table></div></div></section>
+<div class="card"><h2>Riwayat perubahan (semua akun)</h2><p class="note">Dicatat dari server, jadi terlihat dari semua akun yang sudah login. Batch yang ditambah, diubah, atau dihapus tercatat di sini.</p><div class="bar"><button class="btn g" id="auR">Muat ulang</button></div><div class="wrap" style="max-height:55vh"><table id="auT"></table></div></div>
 <section id="pf" class="hide"><div class="card"><h2>Profil</h2><div class="bar"><label>Nama<input id="pn"></label><label>Jabatan<input id="pj"></label><label>Pabrik / bagian<input id="pp"></label><button class="btn" id="ps">Simpan profil</button></div><p class="note" id="pv2"></p><p class="note">Nama dipakai di kolom "Dibuat oleh" pada laporan cetak.</p></div></section>
 <section id="pg" class="hide"><div class="card"><h2>Tampilan</h2><div class="bar"><button class="btn g" data-th="light">Terang</button><button class="btn g" data-th="dark">Gelap</button><button class="btn g" data-th="auto">Ikuti sistem</button></div></div>
 <div class="card"><h2>Akun dan sinkronisasi</h2><p class="note" id="sbst"></p><div class="bar"><button class="btn" id="sbbtn">Login dengan Google</button><button class="btn g hide" id="sbnow">Sinkron sekarang</button></div><p class="note">Login pakai Gmail yang sudah didaftarkan sebagai test user. Setelah login, batch yang diinput tersimpan ke server dan bisa dilihat dari perangkat lain.</p></div>
@@ -386,7 +401,7 @@ $('xf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)ret
 // animasi bar atas dan transisi tab
 const ind=document.createElement('span');ind.id='ind';$('nav').prepend(ind);
 function moveInd(){const b=document.querySelector('#nav button.on');if(b){ind.style.left=b.offsetLeft+'px';ind.style.width=b.offsetWidth+'px'}}
-const TO=['db','in','data','rk','mt','ms','nt','hs','pf','pg'];let lastT='in',ly=0;
+const TO=['db','in','data','rk','mt','ms','dr','nt','hs','pf','pg'];let lastT='in',ly=0;
 $('nav').addEventListener('click',e=>{const t=e.target.dataset&&e.target.dataset.t;if(!t)return;document.documentElement.style.setProperty('--dx',(TO.indexOf(t)>=TO.indexOf(lastT)?36:-36)+'px');lastT=t;scrollTo({top:0,behavior:'smooth'})},true);
 $('nav').addEventListener('click',()=>requestAnimationFrame(moveInd));
 addEventListener('resize',moveInd);addEventListener('load',moveInd);setTimeout(moveInd,60);
@@ -429,7 +444,7 @@ $('wac').onclick=async()=>{const t=$('wat');t.select();try{await navigator.clipb
 const tst=document.createElement('div');tst.id='tst';document.body.appendChild(tst);let tt;
 new MutationObserver(()=>{const t=$('dbn').textContent;if(!t)return;tst.textContent=t;tst.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>tst.classList.remove('on'),7000)}).observe($('dbn'),{childList:true,characterData:true,subtree:true});
 // tabs
-$('nav').onclick=e=>{const t=e.target.dataset.t;if(!t)return;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b===e.target));['in','data','rk','mt','ms','db','nt','hs','pf','pg'].forEach(s=>$(s).classList.toggle('hide',s!==t));$('gf').classList.toggle('hide',!['data','rk','mt'].includes(t))};
+$('nav').onclick=e=>{const t=e.target.dataset.t;if(!t)return;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b===e.target));['in','data','rk','mt','ms','db','dr','nt','hs','pf','pg'].forEach(s=>$(s).classList.toggle('hide',s!==t));$('gf').classList.toggle('hide',!['data','rk','mt'].includes(t))};
 $('fb').innerHTML='<option value="0">Semua bulan</option>'+BL.map((b,i)=>`<option value="${i+1}">${b}</option>`).join('');
 $('rb').innerHTML=$('fb').innerHTML;
 ['fb','fq','rb','rs'].forEach(i=>$(i).addEventListener('input',render));
@@ -504,8 +519,83 @@ $('pg').onclick=e=>{const t=e.target.dataset.th;if(!t)return;if(t==='auto'){dele
 $('tgs').onclick=()=>{const v=+String($('tg').value).replace(',','.');if(!(v>0)){$('dbn').textContent='Isi target bulanan dengan angka lebih dari 0.';return}try{localStorage.setItem(TGK,String(v))}catch(e){}$('tg').value=v;render();$('dbn').textContent='Target bulanan disimpan.'};
 $('pbk').onclick=()=>$('bk').click();$('prs').onclick=()=>$('rst').click();$('pms').onclick=()=>document.querySelector('#nav button[data-t=ms]').click();
 const _rnd=render;render=function(){_rnd();renderDash()};
-$('nav').addEventListener('click',e=>{const t=e.target.dataset&&e.target.dataset.t;if(t==='db')renderDash();if(t==='nt')renderNotif();if(t==='hs')renderHist();if(t==='pf')loadPF()});
+$('nav').addEventListener('click',e=>{const t=e.target.dataset&&e.target.dataset.t;if(t==='db')renderDash();if(t==='nt')renderNotif();if(t==='hs'){renderHist();loadAudit()}if(t==='pf')loadPF();if(t==='dr')renderDR()});
 renderHist();loadPF();$('tg').value=tgtBulan();
+// ===== riwayat perubahan dari server =====
+function auditLog(rows){if(!sb||!SBU||!rows.length)return;try{sb.from('audit').insert(rows).then(()=>{},()=>{})}catch(e){}}
+async function loadAudit(){
+ if(!sb||!SBU){$('auT').innerHTML='<tbody><tr><td>Login Google dulu untuk melihat riwayat dari server.</td></tr></tbody>';return}
+ $('auT').innerHTML='<tbody><tr><td>Memuat...</td></tr></tbody>';
+ const r=await sb.from('audit').select('at,oleh,aksi,batch,detail').order('at',{ascending:false}).limit(300);
+ if(r.error){$('auT').innerHTML='<tbody><tr><td>Gagal memuat: '+esc(r.error.message)+'</td></tr></tbody>';return}
+ $('auT').innerHTML=(r.data||[]).length?tbl(['Waktu','Akun','Aksi','Batch','Detail'],r.data.map(x=>[esc(new Date(x.at).toLocaleString('id-ID')),esc(x.oleh),esc(x.aksi),esc(x.batch),esc(x.detail||'')]),5):'<tbody><tr><td>Belum ada riwayat.</td></tr></tbody>'}
+$('auR').onclick=loadAudit;
+// ===== peleburan dross =====
+const DRK='laporan_produksi_2026_dross';
+let DR=[];try{DR=JSON.parse(localStorage.getItem(DRK))||[]}catch(e){DR=[]}
+let DRE=null,DRP='',drT=null;
+const DRF=['tgl','batch','jenis','proses','susut','timah','dross','abu','belerang','ket'];
+const dn=v=>{const x=parseFloat(String(v==null?'':v).replace(',','.'));return isFinite(x)?x:0};
+function saveDRL(){try{localStorage.setItem(DRK,JSON.stringify(DR));return true}catch(e){return false}}
+function drBaik(r){return Math.round((dn(r.proses)-dn(r.susut)-dn(r.timah)-dn(r.dross)-dn(r.abu)-dn(r.belerang))*100)/100}
+function drRead(){const o={};DRF.forEach(k=>o[k]=$('d_'+k).value);o.proses=dn(o.proses);['susut','timah','dross','abu','belerang'].forEach(k=>o[k]=dn(o[k]));return o}
+function drPrev(){const o=drRead(),b=drBaik(o);$('d_baik').textContent=fm(b)+' kg ('+(o.proses>0?pctf(b/o.proses*100):'0%')+')'}
+function scheduleDR(){if(!SBU)return;clearTimeout(drT);drT=setTimeout(drPush,800)}
+function drClear(){DRE=null;DRF.forEach(k=>$('d_'+k).value='');$('d_save').textContent='Simpan proses';$('d_cancel').classList.add('hide');drPrev()}
+function drSave(){const o=drRead();
+ if(!o.tgl||!(o.proses>0)){$('dbn').textContent='Isi tanggal dan jumlah proses (lebih dari 0).';return}
+ if(drBaik(o)<0){$('dbn').textContent='Hasil baik minus. Cek lagi susut, timah, dross, abu, dan belerang.';return}
+ const rec={id:DRE||'d'+Date.now(),tgl:o.tgl,thn:+o.tgl.slice(0,4),bln:+o.tgl.slice(5,7),batch:o.batch.trim(),jenis:o.jenis.trim()||'Lainnya',proses:o.proses,susut:o.susut,timah:o.timah,dross:o.dross,abu:o.abu,belerang:o.belerang,baik:drBaik(o),ket:o.ket.trim()};
+ DR=DR.filter(r=>r.id!==rec.id);DR.push(rec);DR.sort((a,b)=>a.tgl.localeCompare(b.tgl));saveDRL();drClear();renderDR();scheduleDR();$('dbn').textContent='Proses dross tersimpan.'}
+function drEdit(id){const r=DR.find(z=>z.id===id);if(!r)return;DRE=id;
+ $('d_tgl').value=r.tgl;$('d_batch').value=r.batch||'';$('d_jenis').value=r.jenis||'';$('d_proses').value=r.proses;
+ ['susut','timah','dross','abu','belerang'].forEach(k=>$('d_'+k).value=r[k]||'');$('d_ket').value=r.ket||'';
+ $('d_save').textContent='Simpan perubahan';$('d_cancel').classList.remove('hide');drPrev();
+ document.querySelector('#nav button[data-t=dr]').click();scrollTo(0,0)}
+function renderDR(){
+ const sel=$('d_yr'),ys=[...new Set(DR.map(r=>r.thn))].sort(),cur=sel.value;
+ sel.innerHTML='<option value="">Semua tahun</option>'+ys.map(y=>`<option value="${y}">${y}</option>`).join('');sel.value=cur;
+ const q=$('d_q').value.trim().toLowerCase();
+ const L=DR.filter(r=>(!sel.value||String(r.thn)===sel.value)&&(!q||(r.jenis+' '+r.batch+' '+r.ket).toLowerCase().includes(q)));
+ const sum=f=>L.reduce((s,r)=>s+(+r[f]||0),0),P=sum('proses'),B=sum('baik');
+ $('d_k').innerHTML=[[L.length,'Jumlah proses'],[fm(P)+' kg','Total dilebur'],[fm(B)+' kg','Hasil baik'],[pctf(P?B/P*100:0),'Persen hasil baik'],[fm(sum('dross'))+' kg','Dross'],[fm(sum('abu'))+' kg','Abu']].map(([b,a])=>`<div><b>${b}</b><span>${a}</span></div>`).join('');
+ const per=ys.map(y=>{const l=DR.filter(r=>r.thn===y),p=l.reduce((s,r)=>s+r.proses,0),b=l.reduce((s,r)=>s+r.baik,0);return[String(y),l.length,fm(p),fm(b),pctf(p?b/p*100:0)]});
+ $('d_th').innerHTML=tbl(['Tahun','Proses','Total dilebur (kg)','Hasil baik (kg)','% hasil baik'],per,1);
+ $('d_tb').innerHTML=tbl(['Tanggal','Batch','Jenis proses','Proses (kg)','Susut','Timah','Dross','Abu','Belerang','Hasil baik','%','Keterangan',''],L.slice().reverse().map(r=>[r.tgl.split('-').reverse().join('/'),esc(r.batch),esc(r.jenis),fm(r.proses),fm(r.susut),fm(r.timah),fm(r.dross),fm(r.abu),fm(r.belerang),fm(r.baik),pctf(r.proses?r.baik/r.proses*100:0),esc(r.ket),`<button class="btn g" data-dedit="${esc(r.id)}">Edit</button> <button class="btn g" data-ddel="${esc(r.id)}">Hapus</button>`]),1);
+ $('d_jl').innerHTML=[...new Set(DR.map(r=>r.jenis).filter(Boolean))].sort().map(v=>`<option value="${esc(v)}">`).join('')}
+$('d_save').onclick=drSave;$('d_cancel').onclick=()=>drClear();
+['d_proses','d_susut','d_timah','d_dross','d_abu','d_belerang'].forEach(i=>$(i).addEventListener('input',drPrev));
+$('d_yr').onchange=renderDR;$('d_q').oninput=renderDR;
+$('d_tb').onclick=e=>{const d=e.target.dataset;if(d.dedit)return drEdit(d.dedit);
+ if(d.ddel){const b=e.target;if(!b.dataset.arm){b.dataset.arm='1';b.textContent='Yakin?';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='Hapus'}},3000);return}
+  DR=DR.filter(r=>r.id!==d.ddel);saveDRL();renderDR();scheduleDR();$('dbn').textContent='Proses dross dihapus.'}};
+const DHDR=['Tanggal (yyyy-mm-dd)','Batch','Jenis proses','Jumlah proses (kg)','Susut (kg)','Timah kental (kg)','Dross (kg)','Abu (kg)','Belerang (kg)','Keterangan'];
+$('d_tpl').onclick=async()=>{try{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([DHDR,['2026-07-15','TS 2685','Peleburan Dross Gabungan',1094.1,5,0,0,283.1,0,'Dross 5-35: 420,3kg']]),'Dross');
+ await saveFile('Template_Dross.xlsx',new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));$('dbn').textContent='Template dross disimpan.'}catch(x){$('dbn').textContent=dlErr(x)}};
+$('d_imp').onclick=()=>$('d_xf').click();
+$('d_xf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const wb=XLSX.read(await f.arrayBuffer());const R=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
+  const low=raw=>Object.keys(raw).reduce((o,k)=>{o[k.trim().toLowerCase()]=raw[k];return o},{});
+  const pick=(r,...ks)=>{for(const k of ks){const kk=Object.keys(r).find(z=>z.startsWith(k));if(kk!==undefined&&r[kk]!=='')return r[kk]}return ''};
+  const have=new Set(DR.map(r=>r.tgl+'|'+r.batch+'|'+r.proses)),t0=Date.now();let ok=0,dup=0,bad=0;
+  R.forEach((raw,i)=>{const r=low(raw);let tg=pick(r,'tanggal');
+   if(typeof tg==='number')tg=new Date(Math.round((tg-25569)*864e5)).toISOString().slice(0,10);
+   tg=/^\d{4}-\d{2}-\d{2}/.test(String(tg))?String(tg).slice(0,10):'';
+   const proses=dn(pick(r,'jumlah proses'));if(!tg||!(proses>0)){bad++;return}
+   const batch=String(pick(r,'batch')).trim(),jenis=String(pick(r,'jenis')).trim()||'Lainnya';
+   const k=tg+'|'+batch+'|'+proses;if(have.has(k)){dup++;return}have.add(k);
+   const rec={id:'d'+(t0+i),tgl:tg,thn:+tg.slice(0,4),bln:+tg.slice(5,7),batch,jenis,proses,susut:dn(pick(r,'susut')),timah:dn(pick(r,'timah')),dross:dn(pick(r,'dross')),abu:dn(pick(r,'abu')),belerang:dn(pick(r,'belerang')),ket:String(pick(r,'keterangan')).slice(0,200)};
+   rec.baik=drBaik(rec);DR.push(rec);ok++});
+  DR.sort((a,b)=>a.tgl.localeCompare(b.tgl));saveDRL();renderDR();scheduleDR();
+  $('dbn').textContent='Impor dross selesai: '+ok+' ditambahkan, '+dup+' dilewati (sudah ada), '+bad+' ditolak (tanggal atau jumlah proses kosong).'}
+ catch(x){$('dbn').textContent='File tidak bisa dibaca. Pakai template dross.'}};
+async function drPull(){const r=await sb.from('settings').select('key,value').eq('key','dross');if(r.error)throw r.error;
+ const row=(r.data||[])[0];if(row&&Array.isArray(row.value)){DR=row.value;saveDRL();DRP=JSON.stringify(DR);renderDR()}}
+async function drPush(){if(!SBU)return;const j=JSON.stringify(DR);if(j===DRP)return;
+ const e=(await sb.from('settings').upsert({key:'dross',value:DR})).error;
+ if(e){$('dbn').textContent='Gagal sinkron data dross: '+e.message;return}DRP=j}
+renderDR();drPrev();
+
 // ===== sinkron Supabase (login Google) =====
 const SB_URL='https://rojzrsjtwfzoordzjzyo.supabase.co',SB_KEY='sb_publishable_FR2K3NwPazpVoibNjMWpnA_8dvAJbq6';
 const PSK='laporan_produksi_2026_pushed';
@@ -537,9 +627,9 @@ async function sbPush(){
  if(!SBU)return;if(syncing){again=true;return}syncing=true;
  try{
   const up=extra.filter(r=>JSON.stringify(r)!==PUSHED[r.id]);
-  if(up.length){const er=(await sb.from('batches').upsert(up.map(r=>({id:r.id,data:r})))).error;if(er)throw er;up.forEach(r=>PUSHED[r.id]=JSON.stringify(r))}
+  if(up.length){const logs=up.map(r=>({oleh:SBU,aksi:PUSHED[r.id]?'ubah':'tambah',batch:String(r.batch),detail:[r.cust,r.item].filter(Boolean).join(' · ')}));const er=(await sb.from('batches').upsert(up.map(r=>({id:r.id,data:r})))).error;if(er)throw er;up.forEach(r=>PUSHED[r.id]=JSON.stringify(r));auditLog(logs)}
   const gone=Object.keys(PUSHED).filter(id=>!extra.some(r=>r.id===id));
-  if(gone.length){const er=(await sb.from('batches').delete().in('id',gone)).error;if(er)throw er;gone.forEach(id=>delete PUSHED[id])}
+  if(gone.length){const gl=gone.map(id=>{let g={};try{g=JSON.parse(PUSHED[id])||{}}catch(e){}return{oleh:SBU,aksi:'hapus',batch:String(g.batch||id),detail:[g.cust,g.item].filter(Boolean).join(' · ')}});const er=(await sb.from('batches').delete().in('id',gone)).error;if(er)throw er;gone.forEach(id=>delete PUSHED[id]);auditLog(gl)}
   savePushed();
   const sj=JSON.stringify(setsObj());
   if(sj!==SETS_PUSHED){const er=(await sb.from('settings').upsert({key:'all',value:setsObj()})).error;if(er)throw er;SETS_PUSHED=sj}
@@ -550,7 +640,7 @@ async function sbPush(){
 async function sbStart(){
  if(!sb)return sbStatus();
  try{const {data}=await sb.auth.getSession();const u=data&&data.session&&data.session.user;SBU=u?(u.email||'akun Google'):null;sbStatus();
-  if(SBU){await sbPull();render();await sbPush()}
+  if(SBU){await sbPull();await drPull();render();await sbPush();await drPush()}
  }catch(e){$('dbn').textContent='Gagal ambil data dari server: '+(e.message||e)}
 }
 $('sbbtn').onclick=async()=>{
