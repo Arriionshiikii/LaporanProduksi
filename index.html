@@ -194,8 +194,8 @@ textarea{width:100%;box-sizing:border-box;font:inherit;color:var(--tx);backgroun
 <datalist id="d_jl"></datalist>
 </section>
 <section id="nt" class="hide"><div class="card"><h2>Notifikasi</h2><div id="ntl"></div></div></section>
-<section id="hs" class="hide"><div class="card"><h2>History aktivitas</h2><div class="bar"><button class="btn g" id="hc">Kosongkan riwayat</button></div><div class="wrap" style="max-height:65vh"><table id="hst"></table></div></div></section>
-<div class="card"><h2>Riwayat perubahan (semua akun)</h2><p class="note">Dicatat dari server, jadi terlihat dari semua akun yang sudah login. Batch yang ditambah, diubah, atau dihapus tercatat di sini.</p><div class="bar"><button class="btn g" id="auR">Muat ulang</button></div><div class="wrap" style="max-height:55vh"><table id="auT"></table></div></div>
+<section id="hs" class="hide"><div class="card"><h2>History aktivitas</h2><div class="bar"><button class="btn g" id="hc">Kosongkan riwayat</button></div><div class="wrap" style="max-height:65vh"><table id="hst"></table></div></div><div class="card"><h2>Riwayat perubahan (semua akun)</h2><p class="note">Dicatat dari server, jadi terlihat dari semua akun yang sudah login. Batch yang ditambah, diubah, atau dihapus tercatat di sini.</p><div class="bar"><button class="btn g" id="auR">Muat ulang</button></div><div class="wrap" style="max-height:55vh"><table id="auT"></table></div></div>
+</section>
 <section id="pf" class="hide"><div class="card"><h2>Profil</h2><div class="bar"><label>Nama<input id="pn"></label><label>Jabatan<input id="pj"></label><label>Pabrik / bagian<input id="pp"></label><button class="btn" id="ps">Simpan profil</button></div><p class="note" id="pv2"></p><p class="note">Nama dipakai di kolom "Dibuat oleh" pada laporan cetak.</p></div></section>
 <section id="pg" class="hide"><div class="card"><h2>Tampilan</h2><div class="bar"><button class="btn g" data-th="light">Terang</button><button class="btn g" data-th="dark">Gelap</button><button class="btn g" data-th="auto">Ikuti sistem</button></div></div>
 <div class="card" id="acc"><h2>Akses pengguna</h2><p class="note">Khusus admin. Akun yang pernah login otomatis masuk daftar sebagai viewer. Ubah perannya lewat dropdown.</p><div class="bar"><button class="btn g" id="acR">Muat ulang</button></div><div id="acL"></div></div>
@@ -655,7 +655,7 @@ async function sbPush(){
   savePushed();
   const sj=JSON.stringify(setsObj());
   if(sj!==SETS_PUSHED){const er=(await sb.from('settings').upsert({key:'all',value:setsObj()})).error;if(er)throw er;SETS_PUSHED=sj}
-  $('sbst').textContent='Tersinkron '+new Date().toLocaleTimeString('id-ID')+' sebagai '+SBU+'.';
+  $('sbst').textContent='Tersinkron '+new Date().toLocaleTimeString('id-ID')+' sebagai '+SBU+'. Peran: '+(ROLE||'-')+'.';
  }catch(e){$('dbn').textContent='Gagal sinkron: '+(e.message||e)+'. Data aman di browser, akan dicoba lagi.'}
  finally{syncing=false;if(again){again=false;scheduleSync()}}
 }
