@@ -3,25 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Laporan Produksi 2026</title>
+<title>Laporan Produksi</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <meta name="claude:search" content="Aplikasi laporan produksi harian untuk pabrik solder. Isi batch baru lewat form, lihat tabel semua batch dan rekap per bulan dan per customer. Tampilan bersih seperti spreadsheet dengan tab Input, Data dan Rekap.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2f5d4a">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 :root{--bg:#efe6d3;--card:#f8f2e4;--tx:#1f2a24;--mut:#5c6a5f;--ln:#d5c9ac;--ac:#ef3e2a;--acx:#fff;--ok:#2f6b4f;--bad:#c4301f;--hd:#e4d9bf;--sp:#2f5d4a;--spx:#f4ecda;--bar:#2f5d4a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#14231c;--card:#1b2f26;--tx:#efe6d3;--mut:#a9b9ac;--ln:#33503f;--ac:#ff5a44;--acx:#fff;--ok:#7fd0a0;--bad:#ff8a78;--hd:#243d31;--sp:#2f5d4a;--spx:#f4ecda;--bar:#6db08f}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#14231c;--card:#1b2f26;--tx:#efe6d3;--mut:#a9b9ac;--ln:#33503f;--ac:#ff5a44;--acx:#fff;--ok:#7fd0a0;--bad:#ff8a78;--hd:#243d31;--sp:#2f5d4a;--spx:#f4ecda;--bar:#6db08f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#1e1628;--card:#2a2036;--tx:#fdf6ee;--mut:#b8a9c4;--ln:#44365a;--ac:#f9d13c;--acx:#2a1d35;--ok:#8fd9b0;--bad:#ff8a78;--hd:#362a47;--sp:#5c3f6f;--spx:#fdf6ee;--bar:#b89ad6}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#1e1628;--card:#2a2036;--tx:#fdf6ee;--mut:#b8a9c4;--ln:#44365a;--ac:#f9d13c;--acx:#2a1d35;--ok:#8fd9b0;--bad:#ff8a78;--hd:#362a47;--sp:#5c3f6f;--spx:#fdf6ee;--bar:#b89ad6}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
 header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 20px;background:linear-gradient(110deg,var(--sp) 0%,#3d7159 50%,var(--sp) 100%);background-size:220% 100%;animation:bar 16s ease-in-out infinite;color:var(--spx);position:sticky;top:env(safe-area-inset-top,0px);z-index:40;transition:transform .35s cubic-bezier(.3,.8,.3,1)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:41;background:var(--sp)}
 h1{font-size:17px;margin:0;flex:1 1 auto}
 nav{position:relative;display:flex;gap:4px;max-width:100%;overflow-x:auto}nav button{white-space:nowrap}
-nav button{border:0;background:none;color:rgba(244,236,218,.78);padding:8px 14px;border-radius:8px;font:inherit;cursor:pointer}
+nav button{border:0;background:none;color:rgba(253,246,238,.8);padding:8px 14px;border-radius:8px;font:inherit;cursor:pointer}
 nav button.on{background:none;color:#fff;font-weight:600}
 main{max-width:1180px;margin:0 auto;padding:18px 20px 40px}
 .card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:16px;margin-bottom:16px}
@@ -75,13 +77,13 @@ nav button{position:relative;z-index:1;transition:color .25s}nav button:hover:no
 @keyframes bar{0%,100%{background-position:0 0}50%{background-position:100% 0}}
 @keyframes slide{from{opacity:0;transform:translateX(var(--dx,36px))}to{opacity:1;transform:none}}
 @keyframes slideIn{from{opacity:0;transform:translateX(-18px)}}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(239,62,42,.7)}70%{box-shadow:0 0 0 9px rgba(239,62,42,0)}100%{box-shadow:0 0 0 0 rgba(239,62,42,0)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(249,209,60,.7)}70%{box-shadow:0 0 0 9px rgba(249,209,60,0)}100%{box-shadow:0 0 0 0 rgba(249,209,60,0)}}
 h1{animation:slideIn .7s cubic-bezier(.2,.8,.3,1) both}
 h1::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ac);margin-right:9px;animation:pulse 2.2s infinite}
 section>*{animation-name:slide}
 main{overflow-x:clip}
 .btn{transition:transform .12s,box-shadow .18s,filter .18s,background .18s}.btn:hover{filter:brightness(1.07);box-shadow:0 4px 12px rgba(0,0,0,.2);transform:translateY(-1px)}.btn:active{transform:scale(.96);box-shadow:none}.btn.g:hover{background:var(--hd)}
-input,select{transition:border-color .15s,box-shadow .15s}input:focus,select:focus{box-shadow:0 0 0 3px rgba(239,62,42,.18)}
+input,select{transition:border-color .15s,box-shadow .15s}input:focus,select:focus{box-shadow:0 0 0 3px rgba(249,209,60,.4)}
 tbody tr{transition:background .15s}tbody tr:hover{background:var(--hd)}
 .acl div{transition:background .1s}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -112,24 +114,41 @@ body.noadmin #acc{display:none!important}
 .go .l-t2{animation:lt2 .5s .75s cubic-bezier(.3,.8,.3,1) both}
 .go .l-tx{animation:ltx .8s .95s cubic-bezier(.3,.8,.3,1) both}
 .go::after{animation:lsh 1.1s 1.9s ease-in-out both}
-#spl{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;gap:20px;align-items:center;justify-content:center;background:#f8f2e4;transition:opacity .5s,visibility .5s}
+#spl{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;gap:20px;align-items:center;justify-content:center;background:#fffaf4;transition:opacity .5s,visibility .5s}
 #spl.out{opacity:0;visibility:hidden}
-.spb{width:min(200px,50vw);height:3px;background:#d5c9ac;border-radius:3px;overflow:hidden}
-.spb i{display:block;height:100%;background:#ef3e2a;animation:spb 2.5s ease-out both}
+.spb{width:min(200px,50vw);height:3px;background:#e6d9c8;border-radius:3px;overflow:hidden}
+.spb i{display:block;height:100%;background:#f9d13c;animation:spb 2.5s ease-out both}
 @keyframes spb{from{width:0}to{width:100%}}
-#hl{flex:none;background:#f8f2e4;border-radius:9px;padding:4px 9px;cursor:pointer;transition:transform .2s}#hl:hover{transform:scale(1.06)}#hl .lgw{width:72px}
+#hl{flex:none;background:#fffaf4;border-radius:9px;padding:4px 9px;cursor:pointer;transition:transform .2s}#hl:hover{transform:scale(1.06)}#hl .lgw{width:72px}
 @media print{#spl,#hl{display:none!important}}
 textarea{width:100%;box-sizing:border-box;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:10px;resize:vertical}
 #und{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:51;background:var(--tx);color:var(--bg);padding:8px 8px 8px 16px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:13px;align-items:center;gap:10px}
 #und.on{display:flex;animation:tin .3s cubic-bezier(.2,.8,.3,1) both}#und .btn{color:var(--bg);border-color:var(--bg)}
+
+/* palet 60% krem, 30% hijau, 10% merah tomat */
+input,select,textarea{background:#fff!important;color:#1f2a24;border-color:#d5c9ac!important}
+#ind{background:#ef3e2a!important}
+nav button{color:rgba(244,236,218,.8)!important}
+nav button:hover:not(.on){color:#fff!important;background:rgba(255,255,255,.12)}
+nav button.on{color:#fff!important}
+h2{color:#2f5d4a}
+th{color:#f4ecda}
+header{box-shadow:0 2px 10px rgba(47,93,74,.25)}
+section .card{box-shadow:0 1px 3px rgba(47,93,74,.12)}
+.btn{background:#ef3e2a;color:#fff;border-color:#ef3e2a}
+.btn:hover{filter:brightness(1.07)}
+/* animasi hover menu */
+nav button{transition:color .25s,transform .2s,background .2s;will-change:transform}
+nav button:hover{transform:translateY(-4px)}
+nav button:active{transform:translateY(-1px) scale(.96)}
 </style>
 </head>
 <body>
 <div id="spl"><div class="lgw go"><i class="lp l-sw"></i><i class="lp l-t1"></i><i class="lp l-tx"></i><i class="lp l-t2"></i></div><div class="spb"><i></i></div></div>
-<header><h1>Laporan Produksi 2026</h1>
-<nav id="nav"><button data-t="db">Dashboard</button><button data-t="in" class="on">Proses Produksi</button><button data-t="data">Data</button><button data-t="rk">Rekap</button><button data-t="mt">Mutu</button><button data-t="ms">Master</button><button data-t="dr">Dross</button><button data-t="nt">Notifikasi</button><button data-t="hs">History aktivitas</button><button data-t="pf">Profil</button><button data-t="pg">Pengaturan</button></nav></header>
+<header><h1>Laporan Produksi</h1>
+<nav id="nav"><button data-t="db">Dashboard</button><button data-t="in" class="on">Proses Produksi</button><button data-t="data">Data</button><button data-t="rk">Rekap</button><button data-t="mt">Mutu</button><button data-t="ms">Master</button><button data-t="nt">Notifikasi</button><button data-t="hs">History aktivitas</button><button data-t="pf">Profil</button><button data-t="pg">Pengaturan</button></nav></header>
 <main>
-<div class="card hide" id="gf"><div class="bar"><select id="gb"></select><select id="gj"><option value="">Semua jenis</option><option>OP</option><option>OS</option><option>EX</option></select><input id="gc" list="dc" placeholder="Customer"><input id="gi" list="di" placeholder="Barang"><label class="note"><input type="checkbox" id="gl"> Hanya lewat sasaran</label><button class="btn g" id="gr">Reset filter</button></div></div>
+<div class="card hide" id="gf"><div class="bar"><select id="gy"></select><select id="gb"></select><select id="gj"><option value="">Semua jenis</option><option>OP</option><option>OS</option><option>EX</option></select><input id="gc" list="dc" placeholder="Customer"><input id="gi" list="di" placeholder="Barang"><label class="note"><input type="checkbox" id="gl"> Hanya lewat sasaran</label><button class="btn g" id="gr">Reset filter</button></div></div>
 <section id="in">
 <div class="card"><h2>Batch baru</h2>
 <div class="grid" id="f1"></div>
@@ -172,7 +191,7 @@ textarea{width:100%;box-sizing:border-box;font:inherit;color:var(--tx);backgroun
 <div class="card"><h2>Daftar penggabungan</h2><div id="mal"></div></div>
 </section>
 <section id="db" class="hide">
-<div class="card"><h2>Production performance 2026</h2><div class="pv" id="dk"></div></div>
+<div class="card"><h2>Production performance <span id="dyr">2026</span></h2><div class="pv" id="dk"></div></div>
 <div class="grid2"><div class="card"><h2>Production insight</h2><div id="dins"></div></div>
 <div class="card"><h2>Monthly performance overview</h2><div class="wrap"><table id="dmt"></table></div></div></div>
 <div class="grid2"><div class="card"><div id="dc1"></div></div><div class="card"><div id="dc2"></div></div></div>
@@ -217,7 +236,7 @@ let extra=[],dbc=null,CL=[],IL=[];
 const LSK='laporan_produksi_2026_batch_baru';
 function lsLoad(){try{return JSON.parse(localStorage.getItem(LSK)||'[]')}catch(e){return[]}}
 function lsSave(){try{localStorage.setItem(LSK,JSON.stringify(extra));return true}catch(e){return false}}
-function norm(x){const o={...x};o.afkir=n(o.alloy)+n(o.extrude)+n(o.drawing)+n(o.winding);o.masuk=n(o.proses)+n(o.wip)+n(o.flux);
+function norm(x){const o={...x};o.thn=+o.thn||2026;o.afkir=n(o.alloy)+n(o.extrude)+n(o.drawing)+n(o.winding);o.masuk=n(o.proses)+n(o.wip)+n(o.flux);
  if(o.baik==null)o.baik=Math.round((o.masuk-o.afkir-n(o.dros)-n(o.susut))*100)/100;
  if(o.totwip==null)o.totwip=Math.round(((n(o.baik)+n(o.wipb))-n(o.packing)-n(o.belerang))*100)/100;return o}
 const AK='laporan_produksi_2026_alias';
@@ -271,7 +290,7 @@ $('save').onclick=async()=>{const o=read();
  if($('tgl').value)o.tgl=$('tgl').value;o.cust=AL.c[o.cust]||o.cust;o.item=AL.i[o.item]||o.item;const known=CL.includes(o.cust)&&IL.includes(o.item);
  if(!known&&!$('baru').checked)return say('Customer atau barang belum ada di daftar. Pilih dari daftar, atau centang “Customer atau barang baru”.','bad');
  const w=warns(norm(o)),sig=JSON.stringify(o);if(w.length&&warnSig!==sig){warnSig=sig;return say('Periksa dulu: '+w.join('; ')+'. Klik Simpan lagi kalau memang benar.','bad')}
- const old=editId&&extra.find(z=>z.id===editId),id=editId||'b'+Date.now();const rec={...o,id,dibuat:old?old.dibuat:new Date().toISOString()};if(old)rec.diubah=new Date().toISOString();
+ const old=editId&&extra.find(z=>z.id===editId),id=editId||'b'+Date.now();const rec={...o,thn:o.tgl?+String(o.tgl).slice(0,4):new Date().getFullYear(),id,dibuat:old?old.dibuat:new Date().toISOString()};if(old)rec.diubah=new Date().toISOString();
  if(dbc){try{await dbc.collection('batches').doc(id).set(rec)}catch(e){return say('Gagal menyimpan: '+(e.message||e.code),'bad')}}else if(String(id)[0]==='s'){OV[id]=rec;if(!saveOV())return say('Browser menolak penyimpanan perubahan.','bad')}else{extra=extra.filter(z=>z.id!==id);extra.push(rec);if(!lsSave())return say('Batch masuk, tapi browser menolak penyimpanan. Data akan hilang kalau halaman ditutup.','bad')}
  say('Batch '+o.batch+' tersimpan.','ok');
  ['no','batch','cust','item'].concat(NUM.map(a=>a[0])).forEach(k=>$(k).value='');$('baru').checked=false;$('ket').value='Selesai Proses';baikManual=false;$('tgl').value='';setEdit(null);opts();preview();render();$('tgl').focus()};
@@ -321,7 +340,7 @@ function extra6(A,L,k,agg,row,hd){
  const by=f=>{const o={};L.forEach(x=>(o[x[f]]=o[x[f]]||[]).push(x));return Object.entries(o).map(([c,l])=>[c,agg(l)]).sort((a,c)=>k==='pa'?(c[1].a/(c[1].m||1))-(a[1].a/(a[1].m||1)):k==='masuk'?c[1].m-a[1].m:c[1].n-a[1].n)};
  $('ti').innerHTML=hd('Barang')+'<tbody>'+by('item').map(([c,g])=>'<tr>'+row(esc(c),g)+'</tr>').join('')+'</tbody>';
  $('tj').innerHTML=hd('Jenis order')+'<tbody>'+by('jenis').map(([c,g])=>'<tr>'+row(esc(c==='undefined'||c==='null'?'Tanpa jenis':c),g)+'</tr>').join('')+'</tbody>';const mb=+$('mm').value,M=A.filter(x=>!mb||x.bln===mb),mq=M.filter(over),g1=M.filter(x=>n(x.proses)>=CFG.batas),b1=g1.filter(over).length;
- $('mh').textContent='Mutu '+(mb?BL[mb-1]:'semua bulan')+' 2026';
+ $('mh').textContent='Mutu '+(mb?BL[mb-1]:'semua bulan')+' '+yrV();
  $('mn').textContent=mq.length+' dari '+M.length+' batch lewat sasaran. Qty proses '+CFG.batas+' kg ke atas: '+b1+' dari '+g1.length+' batch (sasaran < '+sp(CFG.atas)+'%). Di bawah '+CFG.batas+' kg: '+(mq.length-b1)+' dari '+(M.length-g1.length)+' batch (sasaran < '+sp(CFG.bawah)+'%). Customer dengan sasaran khusus dihitung sendiri. Menampilkan 50 teratas yang paling jauh dari sasaran.';
  const lb=x=>x.afkir/x.masuk*100-sasaran(x);
  $('mq').innerHTML=tbl(['Batch','Customer','Barang','Proses','% afkir','Sasaran','Lebih'],mq.sort((a,c)=>lb(c)-lb(a)).slice(0,50).map(x=>[esc(x.batch),esc(x.cust),esc(x.item),fm(x.proses),pctf(x.afkir/x.masuk*100),'< '+sp(sasaran(x))+'%','+'+sp(lb(x).toFixed(1))+' poin']),3);
@@ -348,11 +367,11 @@ $('ms').onclick=e=>{const d=e.target.dataset;
  if(d.mg){const[i,j]=d.mg.split('|').map(Number),g=GR[i];g.a.forEach((nm,x)=>{if(x!==j)mset(g.t,nm,g.a[j])});afterM()}
  else if(d.un){const t=d.un[0],nm=d.un.slice(2);delete AL[t][nm];afterM()}};
 // filter global, ringkasan, perbandingan, laporan, tanggal
-const gv=()=>({b:+$('gb').value,j:$('gj').value,c:$('gc').value.trim().toLowerCase(),i:$('gi').value.trim().toLowerCase(),l:$('gl').checked});
-function gfx(x,nm){const g=gv();return(nm||!g.b||x.bln===g.b)&&(!g.j||x.jenis===g.j)&&(!g.c||x.cust.toLowerCase().includes(g.c))&&(!g.i||x.item.toLowerCase().includes(g.i))&&(!g.l||over(x))}
+const gv=()=>({y:+$('gy').value,b:+$('gb').value,j:$('gj').value,c:$('gc').value.trim().toLowerCase(),i:$('gi').value.trim().toLowerCase(),l:$('gl').checked});
+function gfx(x,nm){const g=gv();return(!g.y||x.thn===g.y)&&(nm||!g.b||x.bln===g.b)&&(!g.j||x.jenis===g.j)&&(!g.c||x.cust.toLowerCase().includes(g.c))&&(!g.i||x.item.toLowerCase().includes(g.i))&&(!g.l||over(x))}
 const gf=x=>gfx(x);
 $('gb').innerHTML='<option value="0">Semua bulan</option>'+BL.map((b,i)=>`<option value="${i+1}">${esc(b)}</option>`).join('');
-['gb','gj','gc','gi','gl'].forEach(i=>$(i).addEventListener('input',render));
+['gy','gb','gj','gc','gi','gl'].forEach(i=>$(i).addEventListener('input',render));
 $('gr').onclick=()=>{$('gb').value='0';$('gj').value='';$('gc').value=$('gi').value='';$('gl').checked=false;render()};
 $('bln').parentNode.insertAdjacentHTML('afterend','<label>Tanggal produksi<input type="date" id="tgl"></label>');
 $('tgl').addEventListener('input',()=>{const m=+$('tgl').value.slice(5,7);if(m){$('bln').value=m;$('bln').dispatchEvent(new Event('input',{bubbles:true}))}});
@@ -370,7 +389,7 @@ $('lap').onclick=async()=>{try{const A=all().filter(gf),b=+$('gb').value,lb=b?BL
  ag=l=>({'Batch':l.length,'Total masuk':r2(sM(l)),'Afkir':r2(sT(l,'afkir')),'Persen afkir':r2(sP(sT(l,'afkir'),sM(l))),'Dros':r2(sT(l,'dros')),'Susut':r2(sT(l,'susut')),'Hasil baik':r2(sT(l,'baik')),'Batch lewat sasaran':l.filter(over).length}),
  grp=(f,t)=>{const o={};A.forEach(x=>(o[x[f]]=o[x[f]]||[]).push(x));return Object.entries(o).map(([c,l])=>({[t]:c==='undefined'?'Tanpa jenis':c,...ag(l)})).sort((a,c)=>c.Batch-a.Batch)},
  wb=XLSX.utils.book_new(),add=(d,nm)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(d),nm);
- add([{Keterangan:'Periode',Nilai:lb+' 2026'},...Object.entries(ag(A)).map(([a,v])=>({Keterangan:a,Nilai:v})),{Keterangan:'Persen batch lewat sasaran',Nilai:r2(k.o)}],'Ringkasan');
+ add([{Keterangan:'Periode',Nilai:lb+' '+yrV()},...Object.entries(ag(A)).map(([a,v])=>({Keterangan:a,Nilai:v})),{Keterangan:'Persen batch lewat sasaran',Nilai:r2(k.o)}],'Ringkasan');
  add(A.filter(over).map(x=>({'Bulan':BL[x.bln-1],'Batch':x.batch,'Customer':x.cust,'Barang':x.item,'Proses':n(x.proses),'Persen afkir':r2(sP(x.afkir,x.masuk)),'Sasaran':sasaran(x),'Lebih (poin)':r2(sP(x.afkir,x.masuk)-sasaran(x))})).sort((a,c)=>c['Lebih (poin)']-a['Lebih (poin)']),'Lewat sasaran');
  add(grp('cust','Customer'),'Per customer');add(grp('item','Barang'),'Per barang');add(grp('jenis','Jenis order'),'Per jenis order');
  await saveFile('Laporan_Produksi_'+lb.replace(/\s/g,'_')+'_2026.xlsx',new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));$('dbn').textContent='Laporan '+lb+' disimpan.'}catch(x){$('dbn').textContent=dlErr(x)}};
@@ -390,7 +409,7 @@ function extra8(A){
  const B=all().filter(x=>gfx(x,1)),ff=$('lx').value,mx=B.length?Math.max(...B.map(x=>x.bln)):0,by={};B.forEach(x=>{const o=by[x[ff]]=by[x[ff]]||{};(o[x.bln]=o[x.bln]||[]).push(x)});
  const lr=Object.entries(by).map(([nm,m])=>{const red=b=>m[b]&&m[b].filter(over).length/m[b].length>.5;let tot=0,st=0,run=true;for(let b=mx;b>=1;b--){if(red(b)){tot++;if(run)st++}else run=false}const l=Object.values(m).flat();return{nm,tot,st,n:l.length,pc:sP(l.filter(over).length,l.length)}}).filter(r=>r.tot>=2).sort((a,b)=>b.st-a.st||b.tot-a.tot||b.pc-a.pc).slice(0,20);
  $('lr').innerHTML=lr.length?tbl([ff==='cust'?'Customer':'Barang','Batch','Bulan merah','Berturut-turut','% batch lewat'],lr.map(r=>[esc(r.nm),r.n,r.tot,r.st,pctf(r.pc)])):'<tbody><tr><td>Tidak ada yang merah dua bulan atau lebih.</td></tr></tbody>';
- const k=sS(A),per=+$('gb').value?BL[+$('gb').value-1]+' 2026':'Seluruh 2026',top=A.filter(over).sort((a,b)=>(sP(b.afkir,b.masuk)-sasaran(b))-(sP(a.afkir,a.masuk)-sasaran(a))).slice(0,10);
+ const k=sS(A),per=+$('gb').value?BL[+$('gb').value-1]+' '+yrV():'Seluruh '+yrV(),top=A.filter(over).sort((a,b)=>(sP(b.afkir,b.masuk)-sasaran(b))-(sP(a.afkir,a.masuk)-sasaran(a))).slice(0,10);
  $('rpb').innerHTML=`<div style="text-align:center;margin-bottom:10px"><div style="font-size:18px;font-weight:700">LAPORAN PRODUKSI DAN MUTU</div><div>Periode: ${esc(per)} \u00b7 Dicetak: ${new Date().toLocaleDateString('id-ID')}</div></div><div class="wrap"><table>`+tbl(['Ringkasan','Nilai'],[['Total batch',k.n],['Total masuk (kg)',fm(sM(A))],['Persen afkir',pctf(k.a)],['Dros (% masuk)',pctf(k.d)],['Susut (% masuk)',pctf(k.s)],['Batch lewat sasaran',pctf(k.o)]])+'</table></div>'+cap('10 batch terjauh dari sasaran mutu')+'<div class="wrap"><table>'+tbl(['Batch','Customer','Barang','% afkir','Sasaran'],top.map(x=>[esc(x.batch),esc(x.cust),esc(x.item),pctf(sP(x.afkir,x.masuk)),'< '+sp(sasaran(x))+'%']),3)+'</table></div><div style="display:flex;gap:16px;margin-top:40px">'+[sigNama(),'Diperiksa oleh','Disetujui oleh'].map(t=>`<div style="flex:1;text-align:center">${t}<div style="height:60px;border-bottom:1px solid var(--tx)"></div><div style="font-size:12px;color:var(--mut)">Nama dan tanggal</div></div>`).join('')+'</div>'}
 function bkRemind(){if(!extra.length)return;let t=0;try{t=+localStorage.getItem('laporan_produksi_2026_lastbk')||0}catch(e){}const d=t?Math.floor((Date.now()-t)/864e5):null;if(d===null||d>=7)$('dbn').textContent='Pengingat: batch baru '+(d===null?'belum pernah di-backup':'terakhir di-backup '+d+' hari lalu')+'. Klik Backup di tab Data.'}
 const HDR=['Bulan','Jenis order','No order','No batch','Customer','Barang','Jumlah proses','Total WIP awal','Penambahan flux','Afkir alloy','Afkir extrude','Afkir drawing','Afkir winding','Dros','Susut','Hasil baik','WIP bulan berjalan','Packing','Belerang','Keterangan','Tanggal'],XM='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
@@ -402,13 +421,13 @@ $('xf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)ret
  R.forEach((r,i)=>{const batch=parseInt(g(r,'No batch'),10),c0=String(g(r,'Customer')).trim().replace(/\s+/g,' '),i0=String(g(r,'Barang')).trim().replace(/\s+/g,' '),cust=AL.c[c0]||c0,item=AL.i[i0]||i0;
   let tg=g(r,'Tanggal');if(typeof tg==='number')tg=new Date(Math.round((tg-25569)*864e5)).toISOString().slice(0,10);tg=/^\d{4}-\d{2}-\d{2}/.test(String(tg))?String(tg).slice(0,10):'';
   const bln=nm(g(r,'Bulan'))||(tg?+tg.slice(5,7):0);if(!batch||!cust||!item||!(bln>=1&&bln<=12)){bad++;return}if(have.has(batch)){dup++;return}have.add(batch);
-  const rec={id:'b'+(t0+i),bln,jenis:String(g(r,'Jenis order')||'OP').trim().toUpperCase().slice(0,4),no:String(g(r,'No order')).trim().slice(0,40),batch,cust,item,ket:String(g(r,'Keterangan')||'Selesai Proses').slice(0,120),dibuat:new Date().toISOString()};if(tg)rec.tgl=tg;
+  const rec={id:'b'+(t0+i),thn:tg?+String(tg).slice(0,4):new Date().getFullYear(),bln,jenis:String(g(r,'Jenis order')||'OP').trim().toUpperCase().slice(0,4),no:String(g(r,'No order')).trim().slice(0,40),batch,cust,item,ket:String(g(r,'Keterangan')||'Selesai Proses').slice(0,120),dibuat:new Date().toISOString()};if(tg)rec.tgl=tg;
   Object.entries(H).forEach(([k,h])=>{const v=g(r,h);if(v!==''&&isFinite(+v))rec[k]=+v});extra.push(rec);ok++});
  lsSave();opts();render();$('dbn').textContent='Impor selesai: '+ok+' ditambahkan, '+dup+' dilewati (nomor batch sudah ada), '+bad+' ditolak (batch, customer, barang, atau bulan kosong).'}catch(x){$('dbn').textContent='File Excel tidak bisa dibaca. Pakai template impor.'}};
 // animasi bar atas dan transisi tab
 const ind=document.createElement('span');ind.id='ind';$('nav').prepend(ind);
 function moveInd(){const b=document.querySelector('#nav button.on');if(b){ind.style.left=b.offsetLeft+'px';ind.style.width=b.offsetWidth+'px'}}
-const TO=['db','in','data','rk','mt','ms','dr','nt','hs','pf','pg'];let lastT='in',ly=0;
+const TO=['db','in','data','rk','mt','ms','nt','hs','pf','pg'];let lastT='in',ly=0;
 $('nav').addEventListener('click',e=>{const t=e.target.dataset&&e.target.dataset.t;if(!t)return;document.documentElement.style.setProperty('--dx',(TO.indexOf(t)>=TO.indexOf(lastT)?36:-36)+'px');lastT=t;scrollTo({top:0,behavior:'smooth'})},true);
 $('nav').addEventListener('click',()=>requestAnimationFrame(moveInd));
 addEventListener('resize',moveInd);addEventListener('load',moveInd);setTimeout(moveInd,60);
@@ -440,7 +459,7 @@ $('dup').onclick=()=>{const L=extra.slice().sort((a,b)=>String(b.dibuat).localeC
 $('item').addEventListener('input',()=>{const v=$('item').value.trim();if($('cust').value.trim()||!IL.includes(v))return;const c={};all().filter(x=>x.item===v).forEach(x=>c[x.cust]=(c[x.cust]||0)+1);const t=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];if(t){$('cust').value=t[0];$('dbn').textContent='Customer diisi otomatis: '+t[0]+' (paling sering untuk barang ini).'}});
 function extra9(A){renderTrash();
  const mb=Math.max(0,...all().map(x=>x.batch).filter(isFinite));$('batch').placeholder='';
- const k=sS(A),b=+$('gb').value,per=(b?BL[b-1]:'Seluruh')+' 2026',B=all().filter(x=>gfx(x,1)),cm=b||(B.length?Math.max(...B.map(x=>x.bln)):0),c=sS(B.filter(x=>x.bln===cm)),p=sS(B.filter(x=>x.bln===cm-1)),g1=A.filter(x=>n(x.proses)>=CFG.batas),o1=g1.filter(over).length,ot=A.filter(over).length,by={};
+ const k=sS(A),b=+$('gb').value,per=(b?BL[b-1]:'Seluruh')+' '+yrV(),B=all().filter(x=>gfx(x,1)),cm=b||(B.length?Math.max(...B.map(x=>x.bln)):0),c=sS(B.filter(x=>x.bln===cm)),p=sS(B.filter(x=>x.bln===cm-1)),g1=A.filter(x=>n(x.proses)>=CFG.batas),o1=g1.filter(over).length,ot=A.filter(over).length,by={};
  A.filter(over).forEach(x=>by[x.cust]=(by[x.cust]||0)+1);const tc=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,3),d=c.a-p.a;
  const L=['*Laporan Produksi '+per+'*','Jumlah batch: '+A.length,'Total masuk: '+fm(sM(A))+' kg','Persen afkir: '+pctf(k.a),'Dros: '+pctf(k.d)+' | Susut: '+pctf(k.s),'Batch lewat sasaran: '+ot+' dari '+A.length+' ('+pctf(k.o)+')','- Qty '+CFG.batas+' kg ke atas: '+o1+' dari '+g1.length+' (sasaran < '+sp(CFG.atas)+'%)','- Di bawah '+CFG.batas+' kg: '+(ot-o1)+' dari '+(A.length-g1.length)+' (sasaran < '+sp(CFG.bawah)+'%)'];
  if(cm>1&&p.n&&c.n)L.push(BL[cm-1]+' dibanding '+BL[cm-2]+': afkir '+(Math.abs(d)<.005?'sama':(d>0?'naik ':'turun ')+sp(Math.abs(d).toFixed(2))+' poin'));
@@ -451,7 +470,7 @@ $('wac').onclick=async()=>{const t=$('wat');t.select();try{await navigator.clipb
 const tst=document.createElement('div');tst.id='tst';document.body.appendChild(tst);let tt;
 new MutationObserver(()=>{const t=$('dbn').textContent;if(!t)return;tst.textContent=t;tst.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>tst.classList.remove('on'),7000)}).observe($('dbn'),{childList:true,characterData:true,subtree:true});
 // tabs
-$('nav').onclick=e=>{const t=e.target.dataset.t;if(!t)return;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b===e.target));['in','data','rk','mt','ms','db','dr','nt','hs','pf','pg'].forEach(s=>$(s).classList.toggle('hide',s!==t));$('gf').classList.toggle('hide',!['data','rk','mt'].includes(t))};
+$('nav').onclick=e=>{const t=e.target.dataset.t;if(!t)return;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b===e.target));['in','data','rk','mt','ms','db','nt','hs','pf','pg'].forEach(s=>$(s).classList.toggle('hide',s!==t));$('gf').classList.toggle('hide',!['data','rk','mt'].includes(t))};
 $('fb').innerHTML='<option value="0">Semua bulan</option>'+BL.map((b,i)=>`<option value="${i+1}">${b}</option>`).join('');
 $('rb').innerHTML=$('fb').innerHTML;
 ['fb','fq','rb','rs'].forEach(i=>$(i).addEventListener('input',render));
@@ -502,16 +521,16 @@ function svgChart(title,labels,series,kind,pct){
  g+=series.map((s,j)=>`<rect x="${L+j*150}" y="${H-14}" width="10" height="10" style="fill:${s.c}"/><text x="${L+j*150+15}" y="${H-5}" font-size="11" style="fill:var(--tx)">${esc(s.n)}</text>`).join('');
  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img"><text x="${L}" y="16" font-size="13" font-weight="600" style="fill:var(--tx)">${esc(title)}</text>${g}</svg>`}
 function renderDash(){
- const A=all(),tb=tgtBulan(),tt=tb*12,nn=renderNotif().filter(o=>!o[2]).length;
+ const A=all().filter(x=>x.thn===yrV()),tb=tgtBulan(),tt=tb*12,nn=renderNotif().filter(o=>!o[2]).length;
  const mon=BL.map((m,i)=>{const L=A.filter(x=>x.bln===i+1),pr=L.reduce((s,x)=>s+n(x.proses)+n(x.wip)+n(x.flux),0),bk=L.reduce((s,x)=>s+n(x.baik),0),af=L.reduce((s,x)=>s+x.afkir,0),ms=L.reduce((s,x)=>s+x.masuk,0);
   return{m,s:m.slice(0,3),pr,bk,af,ms,rj:ms?af/ms*100:0,yd:ms?bk/ms*100:0,ac:pr/tb*100,has:L.length>0}});
  const D=mon.filter(z=>z.has);
  const tPr=A.reduce((s,x)=>s+n(x.proses)+n(x.wip)+n(x.flux),0),tBk=A.reduce((s,x)=>s+n(x.baik),0),tAf=A.reduce((s,x)=>s+x.afkir,0),tMs=A.reduce((s,x)=>s+x.masuk,0);
  const rj=tMs?tAf/tMs*100:0,yd=tMs?tBk/tMs*100:0,ac=tPr/tt*100;
  const hi=k=>D.length?D.reduce((a,b)=>b[k]>a[k]?b:a).m:'-';
- $('dk').innerHTML=[[fm(tPr)+' kg','Total proses'],[fm(tBk)+' kg','Hasil baik'],[fm(tAf)+' kg','Total afkir'],[pctf(rj),'Reject rate'],[pctf(ac),'Pencapaian target'],[pctf(yd),'Yield produksi']].map(([b,a])=>`<div><b>${b}</b><span>${a}</span></div>`).join('');
+ $('dyr').textContent=yrV();$('dk').innerHTML=[[fm(tPr)+' kg','Total proses'],[fm(tBk)+' kg','Hasil baik'],[fm(tAf)+' kg','Total afkir'],[pctf(rj),'Reject rate'],[pctf(ac),'Pencapaian target'],[pctf(yd),'Yield produksi']].map(([b,a])=>`<div><b>${b}</b><span>${a}</span></div>`).join('');
  $('dins').innerHTML=[['Target tahunan (kg)',fm(tt)],['Selisih target (kg)',fm(tPr-tt)],['Bulan produksi tertinggi',hi('pr')],['Bulan reject tertinggi',hi('rj')]].map(([a,b])=>`<div class="mr" style="display:flex;justify-content:space-between"><span>${a}</span><b>${esc(b)}</b></div>`).join('');
- const bg=v=>`background:linear-gradient(to right,var(--bar) ${Math.min(100,v)}%,transparent ${Math.min(100,v)}%)`;
+ const bg=v=>`background:linear-gradient(to right,rgba(47,93,74,.28) ${Math.min(100,v)}%,transparent ${Math.min(100,v)}%)`;
  $('dmt').innerHTML=tbl(['Bulan','Target','Total proses','Hasil baik','Afkir','Reject %','Yield %','Achieve %'],mon.map(z=>[z.s,fm(tb),fm(z.pr),fm(z.bk),fm(z.af),`<span style="display:block;${bg(z.rj*10)}">${pctf(z.rj)}</span>`,pctf(z.yd),`<span style="display:block;${bg(z.ac)}">${pctf(z.ac)}</span>`]),1);
  const lb=mon.map(z=>z.s);
  $('dc1').innerHTML=svgChart('Target vs total proses (kg)',lb,[{n:'Target',v:mon.map(()=>tb),c:'var(--bar)'},{n:'Total proses',v:mon.map(z=>z.pr),c:'var(--ac)'}],'bar');
@@ -526,7 +545,7 @@ $('pg').onclick=e=>{const t=e.target.dataset.th;if(!t)return;if(t==='auto'){dele
 $('tgs').onclick=()=>{const v=+String($('tg').value).replace(',','.');if(!(v>0)){$('dbn').textContent='Isi target bulanan dengan angka lebih dari 0.';return}try{localStorage.setItem(TGK,String(v))}catch(e){}$('tg').value=v;render();$('dbn').textContent='Target bulanan disimpan.'};
 $('pbk').onclick=()=>$('bk').click();$('prs').onclick=()=>$('rst').click();$('pms').onclick=()=>document.querySelector('#nav button[data-t=ms]').click();
 const _rnd=render;render=function(){_rnd();renderDash()};
-$('nav').addEventListener('click',e=>{const t=e.target.dataset&&e.target.dataset.t;if(t==='db')renderDash();if(t==='nt')renderNotif();if(t==='hs'){renderHist();loadAudit()}if(t==='pf')loadPF();if(t==='dr')renderDR()});
+$('nav').addEventListener('click',e=>{const t=e.target.dataset&&e.target.dataset.t;if(t==='db')renderDash();if(t==='nt')renderNotif();if(t==='hs'){renderHist();loadAudit()}if(t==='pf')loadPF();});
 renderHist();loadPF();$('tg').value=tgtBulan();
 // ===== peran pengguna =====
 let ROLE=null;
@@ -619,6 +638,46 @@ async function drPush(){if(!SBU)return;const j=JSON.stringify(DR);if(j===DRP)ret
  if(e){$('dbn').textContent='Gagal sinkron data dross: '+e.message;return}DRP=j}
 renderDR();drPrev();
 
+// ===== grafik rekap (versi baru) =====
+function drawCh(A,C){
+ const W=720,H=300,L0=44,R0=16,T0=34,B0=44,pw=W-L0-R0,ph=H-T0-B0;
+ const mo=BL.map((m,i)=>{const L=A.filter(x=>x.bln===i+1);if(!L.length)return null;
+   const t=L.reduce((s,x)=>s+x.masuk,0),a=L.reduce((s,x)=>s+x.afkir,0);
+   return{m:m.slice(0,3),full:m,af:t?a/t*100:0,ov:L.filter(over).length/L.length*100,n:L.length}}).filter(Boolean);
+ const mx=Math.max(3,...mo.map(z=>Math.max(z.af,z.ov)))*1.15;
+ const n=Math.max(1,mo.length),slot=pw/n,bw=Math.min(36,slot*.55);
+ const X=i=>L0+slot*(i+.5),Y=v=>T0+ph-ph*v/mx;
+ let g='';
+ for(let k=0;k<=4;k++){const v=mx*k/4;
+  g+=`<line x1="${L0}" x2="${W-R0}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--ln);stroke-dasharray:${k?'4 4':'0'}"/><text x="${L0-8}" y="${Y(v)+4}" text-anchor="end" font-size="11" style="fill:var(--mut)">${v.toFixed(1).replace('.',',')}%</text>`}
+ mo.forEach((z,i)=>{const x=X(i),h=ph*z.af/mx;
+  g+=`<rect x="${x-bw/2}" y="${Y(z.af)}" width="${bw}" height="${Math.max(0,h)}" rx="6" style="fill:var(--bar)"><title>${z.full}: afkir ${pctf(z.af)} (${z.n} batch)</title></rect>`;
+  g+=`<text x="${x}" y="${Y(z.af)-6}" text-anchor="middle" font-size="11" font-weight="600" style="fill:var(--tx)">${pctf(z.af)}</text>`;
+  g+=`<text x="${x}" y="${H-B0+18}" text-anchor="middle" font-size="12" style="fill:var(--mut)">${z.m}</text>`});
+ if(mo.length>1)g+=`<polyline points="${mo.map((z,i)=>X(i)+','+Y(z.ov)).join(' ')}" style="fill:none;stroke:var(--ac);stroke-width:2.5"/>`;
+ mo.forEach((z,i)=>g+=`<circle cx="${X(i)}" cy="${Y(z.ov)}" r="4.5" style="fill:var(--ac)"><title>${z.full}: batch lewat sasaran ${pctf(z.ov)}</title></circle>`);
+ const leg=`<g transform="translate(${L0},14)"><rect width="12" height="12" rx="3" style="fill:var(--bar)"/><text x="18" y="11" font-size="12" style="fill:var(--tx)">% afkir</text><line x1="92" x2="112" y1="6" y2="6" style="stroke:var(--ac);stroke-width:2.5"/><circle cx="102" cy="6" r="4" style="fill:var(--ac)"/><text x="120" y="11" font-size="12" style="fill:var(--tx)">% batch lewat sasaran</text></g>`;
+ const c1=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img">${leg}${g}</svg>`;
+
+ const cs=C.slice(0,10).map(([c])=>{const L=A.filter(x=>x.cust===c);const m=L.reduce((s,x)=>s+x.masuk,0),a=L.reduce((s,x)=>s+x.afkir,0);
+   return{c,af:m?a/m*100:0,ov:L.length?L.filter(over).length/L.length*100:0}});
+ const CH=34,H2=T0+cs.length*CH+30,cmx=Math.max(1,...cs.map(z=>z.af))*1.2,LW=190,BW=W-L0-R0-LW-70;
+ const rows=cs.map((z,i)=>{const y=T0+i*CH,w=Math.max(3,BW*z.af/cmx);
+  return `<text x="${L0}" y="${y+15}" font-size="12" style="fill:var(--tx)">${esc(z.c.length>28?z.c.slice(0,27)+'…':z.c)}</text>`+
+   `<rect x="${L0+LW}" y="${y}" width="${w}" height="20" rx="5" style="fill:${z.ov>50?'var(--ac)':'var(--bar)'}"><title>${esc(z.c)}: afkir ${pctf(z.af)}, lewat sasaran ${pctf(z.ov)}</title></rect>`+
+   `<text x="${L0+LW+w+8}" y="${y+15}" font-size="12" font-weight="600" style="fill:var(--tx)">${pctf(z.af)}</text>`}).join('');
+ const leg2=`<g transform="translate(${L0},14)"><rect width="12" height="12" rx="3" style="fill:var(--bar)"/><text x="18" y="11" font-size="12" style="fill:var(--tx)">afkir normal</text><rect x="120" width="12" height="12" rx="3" style="fill:var(--ac)"/><text x="138" y="11" font-size="12" style="fill:var(--tx)">lebih dari separuh batch lewat sasaran</text></g>`;
+ const c2=`<svg viewBox="0 0 ${W} ${H2}" width="100%" role="img">${leg2}${rows||'<text x="'+L0+'" y="60" font-size="13" style="fill:var(--mut)">Belum ada data.</text>'}</svg>`;
+ const cap=t=>`<div style="font-size:13px;font-weight:600;color:var(--tx);margin:6px 0 4px">${t}</div>`;
+ $('ch').innerHTML=cap('Afkir per bulan')+c1+cap('Afkir per customer (10 teratas by volume)')+c2;
+}
+// ===== tahun aktif =====
+function yrV(){return +($('gy')&&$('gy').value)||new Date().getFullYear()}
+function fillYears(){const sel=$('gy');if(!sel)return;
+ const ys=[...new Set([new Date().getFullYear()].concat(all().map(x=>x.thn)))].sort((a,b)=>b-a);
+ const cur=sel.value||String(new Date().getFullYear());
+ sel.innerHTML=ys.map(y=>'<option value="'+y+'">'+y+'</option>').join('');
+ sel.value=ys.map(String).includes(cur)?cur:String(ys[0])}
 // ===== sinkron Supabase (login Google) =====
 const SB_URL='https://rojzrsjtwfzoordzjzyo.supabase.co',SB_KEY='sb_publishable_FR2K3NwPazpVoibNjMWpnA_8dvAJbq6';
 const PSK='laporan_produksi_2026_pushed';
@@ -678,6 +737,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SBU)sbSta
 {const f3=saveOV;saveOV=function(){const r=f3();scheduleSync();return r}}
 {const f4=afterM;afterM=function(){const r=f4();scheduleSync();return r}}
 {const f5=render;render=function(){const r=f5();scheduleSync();return r}}
+{const fy0=render;render=function(){fillYears();return fy0()}}
 sbStart();
 
 opts();preview();render();
