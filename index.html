@@ -129,7 +129,7 @@ textarea{width:100%;box-sizing:border-box;font:inherit;color:var(--tx);backgroun
 <header><h1>Laporan Produksi 2026</h1>
 <nav id="nav"><button data-t="db">Dashboard</button><button data-t="in" class="on">Proses Produksi</button><button data-t="data">Data</button><button data-t="rk">Rekap</button><button data-t="mt">Mutu</button><button data-t="ms">Master</button><button data-t="dr">Dross</button><button data-t="nt">Notifikasi</button><button data-t="hs">History aktivitas</button><button data-t="pf">Profil</button><button data-t="pg">Pengaturan</button></nav></header>
 <main>
-<div class="card hide" id="gf"><div class="bar"><select id="gb"></select><select id="gj"><option value="">Semua jenis</option><option>OP</option><option>OS</option><option>EX</option></select><input id="gc" list="dc" placeholder="Customer"><input id="gi" list="di" placeholder="Barang"><label class="note"><input type="checkbox" id="gl"> Hanya lewat sasaran</label><label class="note"><input type="checkbox" id="gw"> Hanya angka janggal</label><button class="btn g" id="gr">Reset filter</button></div></div>
+<div class="card hide" id="gf"><div class="bar"><select id="gb"></select><select id="gj"><option value="">Semua jenis</option><option>OP</option><option>OS</option><option>EX</option></select><input id="gc" list="dc" placeholder="Customer"><input id="gi" list="di" placeholder="Barang"><label class="note"><input type="checkbox" id="gl"> Hanya lewat sasaran</label><button class="btn g" id="gr">Reset filter</button></div></div>
 <section id="in">
 <div class="card"><h2>Batch baru</h2>
 <div class="grid" id="f1"></div>
@@ -227,7 +227,7 @@ const all=()=>S.rows.map(r=>norm(OV[r.id]?{...r,...OV[r.id]}:r)).concat(extra.ma
 const pct=(a,b)=>b>0?(a/b*100).toFixed(2).replace('.',',')+'%':'';
 // form
 $('f1').innerHTML='<label>Bulan<select id="bln">'+BL.map((b,i)=>`<option value="${i+1}">${b}</option>`).join('')+'</select></label><label>Jenis order<select id="jenis"><option>OP</option><option>OS</option><option>EX</option></select></label><label>Nomor order<input id="no"></label><label>Nomor batch<input id="batch" inputmode="numeric"></label><label class="w2">Customer<input id="cust" autocomplete="off"></label><label class="w2">Barang<input id="item" autocomplete="off"></label>';
-$('f2').innerHTML=NUM.map(([k,l])=>`<label>${l}<input id="${k}" inputmode="decimal"></label>`).join('')+'<label class="w2">Keterangan<input id="ket" value="Done"></label>';
+$('f2').innerHTML=NUM.map(([k,l])=>`<label>${l}<input id="${k}" inputmode="decimal"></label>`).join('')+'<label class="w2">Keterangan<input id="ket" value="Selesai Proses"></label>';
 $('bln').value=new Date().getMonth()+1;
 // dropdown pencarian customer / barang
 function wordHit(l,t){let i=l.indexOf(t);while(i>-1){if(i===0||!/[a-z0-9]/.test(l[i-1]))return i;i=l.indexOf(t,i+1)}return -1}
@@ -250,6 +250,7 @@ function mkAC(id,get){const inp=$(id),box=document.createElement('div');box.clas
  inp.addEventListener('keydown',ev=>{const open=box.classList.contains('on');
   if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){if(!open)show();if(!items.length)return;ev.preventDefault();act=(act+(ev.key==='ArrowDown'?1:-1)+items.length)%items.length;mark()}
   else if(ev.key==='Enter'&&open&&act>-1){ev.preventDefault();ev.stopImmediatePropagation();pick(act);const f=[...document.querySelectorAll('#in input:not([type=checkbox]),#in select')],i=f.indexOf(inp);if(f[i+1])f[i+1].focus()}
+  else if(ev.key==='Tab'&&open&&act>-1){pick(act)}
   else if(ev.key==='Escape'&&open){ev.preventDefault();close()}});
  box.addEventListener('mousedown',ev=>{ev.preventDefault();const d=ev.target.closest('[data-i]');if(d)pick(+d.dataset.i)});
  box.addEventListener('mouseover',ev=>{const d=ev.target.closest('[data-i]');if(d&&+d.dataset.i!==act){act=+d.dataset.i;mark()}})}
@@ -273,13 +274,13 @@ $('save').onclick=async()=>{const o=read();
  const old=editId&&extra.find(z=>z.id===editId),id=editId||'b'+Date.now();const rec={...o,id,dibuat:old?old.dibuat:new Date().toISOString()};if(old)rec.diubah=new Date().toISOString();
  if(dbc){try{await dbc.collection('batches').doc(id).set(rec)}catch(e){return say('Gagal menyimpan: '+(e.message||e.code),'bad')}}else if(String(id)[0]==='s'){OV[id]=rec;if(!saveOV())return say('Browser menolak penyimpanan perubahan.','bad')}else{extra=extra.filter(z=>z.id!==id);extra.push(rec);if(!lsSave())return say('Batch masuk, tapi browser menolak penyimpanan. Data akan hilang kalau halaman ditutup.','bad')}
  say('Batch '+o.batch+' tersimpan.','ok');
- ['no','batch','cust','item'].concat(NUM.map(a=>a[0])).forEach(k=>$(k).value='');$('baru').checked=false;$('ket').value='Done';baikManual=false;$('tgl').value='';setEdit(null);opts();preview();render();$('no').focus()};
+ ['no','batch','cust','item'].concat(NUM.map(a=>a[0])).forEach(k=>$(k).value='');$('baru').checked=false;$('ket').value='Selesai Proses';baikManual=false;$('tgl').value='';setEdit(null);opts();preview();render();$('tgl').focus()};
 
 // edit, peringatan, grafik, backup
 let editId=null,warnSig='';
 function setEdit(id){editId=id;$('save').textContent=id?'Simpan perubahan':'Simpan batch';$('cancel').classList.toggle('hide',!id)}
 function dlErr(x){const c=x&&x.code;return c==='declined'?'Download dibatalkan.':(c==='host_unavailable'||c==='unavailable'||c==='not_granted'||c==='capability_disabled')?'Download tidak tersedia di tampilan ini. Buka halaman ini lewat browser, sebaiknya di komputer, lalu coba lagi.':'Download gagal ('+(c||'tidak diketahui')+'). Coba lagi.'}
-function clearForm(){['no','batch','cust','item'].concat(NUM.map(a=>a[0])).forEach(k=>$(k).value='');$('ket').value='Done';$('tgl').value='';baikManual=false;preview()}
+function clearForm(){['no','batch','cust','item'].concat(NUM.map(a=>a[0])).forEach(k=>$(k).value='');$('ket').value='Selesai Proses';$('tgl').value='';baikManual=false;preview()}
 function startEdit(id){const r=all().find(z=>z.id===id);if(!r)return;
  ['no','batch','cust','item','ket'].forEach(k=>$(k).value=r[k]==null?'':r[k]);$('bln').value=r.bln;$('jenis').value=r.jenis||'OP';
  NUM.forEach(([k])=>$(k).value=r[k]==null?'':r[k]);
@@ -347,12 +348,12 @@ $('ms').onclick=e=>{const d=e.target.dataset;
  if(d.mg){const[i,j]=d.mg.split('|').map(Number),g=GR[i];g.a.forEach((nm,x)=>{if(x!==j)mset(g.t,nm,g.a[j])});afterM()}
  else if(d.un){const t=d.un[0],nm=d.un.slice(2);delete AL[t][nm];afterM()}};
 // filter global, ringkasan, perbandingan, laporan, tanggal
-const gv=()=>({b:+$('gb').value,j:$('gj').value,c:$('gc').value.trim().toLowerCase(),i:$('gi').value.trim().toLowerCase(),l:$('gl').checked,w:$('gw').checked});
-function gfx(x,nm){const g=gv();return(nm||!g.b||x.bln===g.b)&&(!g.j||x.jenis===g.j)&&(!g.c||x.cust.toLowerCase().includes(g.c))&&(!g.i||x.item.toLowerCase().includes(g.i))&&(!g.l||over(x))&&(!g.w||warns(x).length>0)}
+const gv=()=>({b:+$('gb').value,j:$('gj').value,c:$('gc').value.trim().toLowerCase(),i:$('gi').value.trim().toLowerCase(),l:$('gl').checked});
+function gfx(x,nm){const g=gv();return(nm||!g.b||x.bln===g.b)&&(!g.j||x.jenis===g.j)&&(!g.c||x.cust.toLowerCase().includes(g.c))&&(!g.i||x.item.toLowerCase().includes(g.i))&&(!g.l||over(x))}
 const gf=x=>gfx(x);
 $('gb').innerHTML='<option value="0">Semua bulan</option>'+BL.map((b,i)=>`<option value="${i+1}">${esc(b)}</option>`).join('');
-['gb','gj','gc','gi','gl','gw'].forEach(i=>$(i).addEventListener('input',render));
-$('gr').onclick=()=>{$('gb').value='0';$('gj').value='';$('gc').value=$('gi').value='';$('gl').checked=false;$('gw').checked=false;render()};
+['gb','gj','gc','gi','gl'].forEach(i=>$(i).addEventListener('input',render));
+$('gr').onclick=()=>{$('gb').value='0';$('gj').value='';$('gc').value=$('gi').value='';$('gl').checked=false;render()};
 $('bln').parentNode.insertAdjacentHTML('afterend','<label>Tanggal produksi<input type="date" id="tgl"></label>');
 $('tgl').addEventListener('input',()=>{const m=+$('tgl').value.slice(5,7);if(m){$('bln').value=m;$('bln').dispatchEvent(new Event('input',{bubbles:true}))}});
 const sT=(l,f)=>l.reduce((s,x)=>s+n(x[f]),0),sM=l=>l.reduce((s,x)=>s+x.masuk,0),sP=(a,b)=>b>0?a/b*100:0,sS=l=>({n:l.length,a:sP(sT(l,'afkir'),sM(l)),d:sP(sT(l,'dros'),sM(l)),s:sP(sT(l,'susut'),sM(l)),o:sP(l.filter(over).length,l.length)});
@@ -401,7 +402,7 @@ $('xf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)ret
  R.forEach((r,i)=>{const batch=parseInt(g(r,'No batch'),10),c0=String(g(r,'Customer')).trim().replace(/\s+/g,' '),i0=String(g(r,'Barang')).trim().replace(/\s+/g,' '),cust=AL.c[c0]||c0,item=AL.i[i0]||i0;
   let tg=g(r,'Tanggal');if(typeof tg==='number')tg=new Date(Math.round((tg-25569)*864e5)).toISOString().slice(0,10);tg=/^\d{4}-\d{2}-\d{2}/.test(String(tg))?String(tg).slice(0,10):'';
   const bln=nm(g(r,'Bulan'))||(tg?+tg.slice(5,7):0);if(!batch||!cust||!item||!(bln>=1&&bln<=12)){bad++;return}if(have.has(batch)){dup++;return}have.add(batch);
-  const rec={id:'b'+(t0+i),bln,jenis:String(g(r,'Jenis order')||'OP').trim().toUpperCase().slice(0,4),no:String(g(r,'No order')).trim().slice(0,40),batch,cust,item,ket:String(g(r,'Keterangan')||'Done').slice(0,120),dibuat:new Date().toISOString()};if(tg)rec.tgl=tg;
+  const rec={id:'b'+(t0+i),bln,jenis:String(g(r,'Jenis order')||'OP').trim().toUpperCase().slice(0,4),no:String(g(r,'No order')).trim().slice(0,40),batch,cust,item,ket:String(g(r,'Keterangan')||'Selesai Proses').slice(0,120),dibuat:new Date().toISOString()};if(tg)rec.tgl=tg;
   Object.entries(H).forEach(([k,h])=>{const v=g(r,h);if(v!==''&&isFinite(+v))rec[k]=+v});extra.push(rec);ok++});
  lsSave();opts();render();$('dbn').textContent='Impor selesai: '+ok+' ditambahkan, '+dup+' dilewati (nomor batch sudah ada), '+bad+' ditolak (batch, customer, barang, atau bulan kosong).'}catch(x){$('dbn').textContent='File Excel tidak bisa dibaca. Pakai template impor.'}};
 // animasi bar atas dan transisi tab
@@ -438,7 +439,7 @@ $('dup').onclick=()=>{const L=extra.slice().sort((a,b)=>String(b.dibuat).localeC
  $('batch').value=Math.max(...all().map(x=>x.batch).filter(isFinite))+1;const o=read();delete o.baik;baikManual=L.baik!=null&&norm(o).baik!==L.baik;warnSig='';preview();say('Data batch '+L.batch+' disalin. Cek dan ubah angka yang beda, lalu simpan.','ok');$('proses').focus()};
 $('item').addEventListener('input',()=>{const v=$('item').value.trim();if($('cust').value.trim()||!IL.includes(v))return;const c={};all().filter(x=>x.item===v).forEach(x=>c[x.cust]=(c[x.cust]||0)+1);const t=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];if(t){$('cust').value=t[0];$('dbn').textContent='Customer diisi otomatis: '+t[0]+' (paling sering untuk barang ini).'}});
 function extra9(A){renderTrash();
- const mb=Math.max(0,...all().map(x=>x.batch).filter(isFinite));$('batch').placeholder='Berikutnya: '+(mb+1);
+ const mb=Math.max(0,...all().map(x=>x.batch).filter(isFinite));$('batch').placeholder='';
  const k=sS(A),b=+$('gb').value,per=(b?BL[b-1]:'Seluruh')+' 2026',B=all().filter(x=>gfx(x,1)),cm=b||(B.length?Math.max(...B.map(x=>x.bln)):0),c=sS(B.filter(x=>x.bln===cm)),p=sS(B.filter(x=>x.bln===cm-1)),g1=A.filter(x=>n(x.proses)>=CFG.batas),o1=g1.filter(over).length,ot=A.filter(over).length,by={};
  A.filter(over).forEach(x=>by[x.cust]=(by[x.cust]||0)+1);const tc=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,3),d=c.a-p.a;
  const L=['*Laporan Produksi '+per+'*','Jumlah batch: '+A.length,'Total masuk: '+fm(sM(A))+' kg','Persen afkir: '+pctf(k.a),'Dros: '+pctf(k.d)+' | Susut: '+pctf(k.s),'Batch lewat sasaran: '+ot+' dari '+A.length+' ('+pctf(k.o)+')','- Qty '+CFG.batas+' kg ke atas: '+o1+' dari '+g1.length+' (sasaran < '+sp(CFG.atas)+'%)','- Di bawah '+CFG.batas+' kg: '+(ot-o1)+' dari '+(A.length-g1.length)+' (sasaran < '+sp(CFG.bawah)+'%)'];
